@@ -1,8 +1,8 @@
 {
   "schema": 2,
   "parent_repository": "rrnewton/dev-hermit",
-  "parent_commit": "47fa05ea34e88d28f0c0f8f6e89c82c384a412c7",
-  "hermit_commit": "8216f930608eb7e62f470498d2c8e70afbe2d2a9",
+  "parent_commit": "7ad750bb9322195c42d62947290a9ea32d14c883",
+  "hermit_commit": "f40296f41e15ca626bfc5338e550d65857371808",
   "retention": {
     "rule": "Keep the newest N builds published at or after not_before, where N = min(max_builds, floor(budget_bytes / file_bytes of the latest build)), and at least 1. The latest build is always kept and counts toward N. Every build stays downloadable as its GitHub release asset.",
     "budget_bytes": 1000000000,
