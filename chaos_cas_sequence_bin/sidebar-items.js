@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["FINAL_VALUE","MIDDLE_FROM","ORIGINAL_AMOUNTS_ROUND","PHASES"],"fn":["do_work","early_thread","late_thread","main","one_round","take_from"],"struct":["Phase"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Cause","Edit","Entry","Error","Phase","Record"],"mod":["anchor_table","position"],"struct":["BorrowedSchedule","Boundary","Cursor","Identity","Owner","Schedule"]};
