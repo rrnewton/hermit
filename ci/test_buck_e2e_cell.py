@@ -907,6 +907,7 @@ class CellTest(unittest.TestCase):
             # slot directory the test waits behind every real KVM cell a concurrent validate
             # runs, and times out once all 16 slots stay held.
             "HERMIT_E2E_KVM_SLOT_DIR": str(self.tmp / "kvm-slots"),
+            "HERMIT_TRACING_SLOT_DIR": str(self.tmp / "tracing-slots"),
             "FAKE_CALLS": str(self.calls),
             "FAKE_SLUG": "{}-{}-{}".format(cell_test.replace("/", "-"), cell_mode, backend),
         }
@@ -1486,15 +1487,20 @@ class CellTest(unittest.TestCase):
                 self.assert_no_slot_descriptor(harness)
                 self.assert_slot_free(1)
 
-    def test_kvm_cell_with_no_free_slot_runs_after_half_its_deadline(self) -> None:
+    def test_kvm_cell_with_no_free_slot_fails_by_name(self) -> None:
+        # A cell used to run unadmitted after half its deadline, which is
+        # how a sweep would defeat the pool when it matters most.
         env = self.slot_env(1)
         self.hold_slot(0)
-        done, result = self.run_cell("kvm", CELL_DEADLINE_S="10", **env)
+        done, _ = self.run_cell("kvm", CELL_DEADLINE_S="10", **env)
+        self.assert_error(done, "no KVM slot came free within the shared 5s admission budget")
+        self.assertEqual(len(self.calls_by("harness")), 0)
+
+    def test_local_ptrace_cell_takes_a_tracing_slot(self) -> None:
+        done, result = self.run_cell("ptrace", CELL_DEADLINE_S="100")
         self.assertEqual(done["status"], "passed", done)
-        self.assertEqual(result["kvm_slot"], "none", result)
-        self.assertGreaterEqual(result["kvm_slot_wait_ms"], 5000, result)
-        self.assertLess(result["kvm_slot_wait_ms"], 9000, result)
-        self.assertEqual(len(self.calls_by("harness")), 1)
+        self.assertNotEqual(result["tracing_slot"], "", result)
+        self.assertEqual(result["kvm_slot"], "", result)
 
     def test_only_local_kvm_cells_take_a_slot(self) -> None:
         # Slot 0 is held and slot 1 does not exist. A cell that tries for a slot first opens
@@ -1524,7 +1530,7 @@ class CellTest(unittest.TestCase):
 
     def test_bad_kvm_slot_count_is_an_error(self) -> None:
         done, _ = self.run_cell("kvm", **dict(self.slot_env(1), HERMIT_E2E_KVM_SLOTS="0"))
-        self.assert_error(done, "HERMIT_E2E_KVM_SLOTS must be a positive integer, not '0'")
+        self.assert_error(done, "the KVM slot count must be a positive integer, not '0'")
 
 
     def assert_evidence(self, complete: bool, missing: str = "detlogs", **env: str) -> None:

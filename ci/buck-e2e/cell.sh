@@ -23,8 +23,13 @@
 #                                  and never reach the shared bundle; "copy" is
 #                                  the previous per-cell reflink copy, kept so
 #                                  the two can be compared by CELL_BUNDLE_PREP_NS
-#        HERMIT_E2E_KVM_SLOTS      how many local KVM cells may run at once on this host
-#                                  (default 16; see acquire_kvm_slot)
+#        HERMIT_TRACING_SLOTS      how many tracing processes may run at once on this
+#                                  host, whatever runner started them (default 32;
+#                                  see acquire_slots)
+#        HERMIT_TRACING_SLOT_DIR   where their slot files live
+#                                  (default /tmp/hermit-tracing-slots-UID)
+#        HERMIT_E2E_KVM_SLOTS      how many local KVM cells may run at once on this host,
+#                                  inside the tracing pool (default 16)
 #        HERMIT_E2E_KVM_SLOT_DIR   where their slot files live
 #                                  (default /tmp/hermit-e2e-kvm-slots-UID)
 #        HERMIT_E2E_DIGEST_CACHE_DIR
@@ -256,27 +261,39 @@ extra=()
 # 5.50 s at 48 (max 5.73 s), and 48 c-programs KVM verify cells ran 5.25 cells/s at 8 and
 # 9.16 at 16 at about 1.3 s of CPU each: the lock costs about a third of what it did.
 # With 557 local KVM cells in a full validation, 8 slots bounded e2e.buck_cells, so the
-# default is 16. A slot is an
-# flock on a file in HERMIT_E2E_KVM_SLOT_DIR (default /tmp/hermit-e2e-kvm-slots-UID),
-# held on fd 9 by this script alone (the commands it runs get 9>&-), so it is released
-# when this script exits, however it exits. A cell that finds no free slot within half
-# its deadline runs without one; result.json records the slot and the wait either way.
-kvm_slot='' kvm_slot_wait_ms=0
-acquire_kvm_slot() {
-    [[ $BACKEND == kvm && ${HERMIT_E2E_ROUTE:-} == local ]] || return 0
-    local slots=${HERMIT_E2E_KVM_SLOTS:-16} dir=${HERMIT_E2E_KVM_SLOT_DIR:-/tmp/hermit-e2e-kvm-slots-$(id -u)}
-    local fds=() fd i t
-    [[ $slots =~ ^[1-9][0-9]*$ ]] || emit_fatal "HERMIT_E2E_KVM_SLOTS must be a positive integer, not '$slots'"
-    mkdir -p "$dir" || emit_fatal "cannot create the KVM slot directory $dir"
+# default is 16.
+#
+# KVM's pool now sits inside one tracing pool shared by every runner. A tracing
+# process opens pinned perf counters for every tracee, and this user gets 256 of
+# those timers at once (measured 2026-12-23, in one process and across 32; six
+# Reverie cases hit it inside seventy seconds of the 2026-12-22 sweep at -j 158); chaos cells also tripled their CPU under
+# neighbours, with every one of sixteen copies over budget. Buck's permits scale
+# with -j, so they can't express that absolute count. The Python runners implement
+# the same protocol in fb-only/gated_tests/tracing_slots.py, which this bundle can't
+# import; keep the directories, file names and defaults in step.
+#
+# A slot is a flock on a file in the pool's directory, held by this script alone
+# (the commands it runs get 7>&- 8>&- 9>&-), so it's released when this script exits,
+# however it exits. A local cell takes a tracing slot and then, for KVM, a KVM slot,
+# always in that order. A cell that finds no free slot within half its deadline
+# fails by name rather than running unadmitted; KVM cells used to run without one,
+# which is exactly how a sweep would defeat the pool when it matters most.
+# result.json records both slots and their waits.
+tracing_slot='' tracing_slot_wait_ms=0 kvm_slot='' kvm_slot_wait_ms=0
+# acquire_slot KIND SLOTS DIR FD: set SLOT and SLOT_WAIT_MS, or fail the cell by name.
+acquire_slot() {
+    local kind=$1 slots=$2 dir=$3 hold=$4 fds=() fd i t
+    [[ $slots =~ ^[1-9][0-9]*$ ]] || emit_fatal "the $kind slot count must be a positive integer, not '$slots'"
+    mkdir -p "$dir" || emit_fatal "cannot create the $kind slot directory $dir"
     for ((i = 0; i < slots; i++)); do
-        exec {fd}>>"$dir/slot.$i" || emit_fatal "cannot open the KVM slot file $dir/slot.$i"
+        exec {fd}>>"$dir/slot.$i" || emit_fatal "cannot open the $kind slot file $dir/slot.$i"
         fds+=("$fd")
     done
     t=$(date +%s%N)
     # flock(2) locks the open file description, which this shell shares with the poller,
     # so a slot the poller locks stays locked after it exits. It polls in-process: one
     # flock command per try would fork hundreds of processes a second across the waiters.
-    kvm_slot=$(python3 - "$((deadline / 2))" "${fds[@]}" <<'PY'
+    SLOT=$(python3 - "$SLOT_BUDGET_S" "${fds[@]}" <<'PY'
 import fcntl, os, random, sys, time
 give_up = time.monotonic() + int(sys.argv[1])
 fds = [int(fd) for fd in sys.argv[2:]]
@@ -295,13 +312,25 @@ while True:
     time.sleep(random.uniform(0.1, 0.4))
 PY
     )
-    kvm_slot_wait_ms=$((($(date +%s%N) - t) / 1000000))
-    if [[ $kvm_slot =~ ^[0-9]+$ ]] && ((kvm_slot < slots)); then
-        exec 9>&"${fds[$kvm_slot]}"
-    else
-        kvm_slot=none
+    SLOT_WAIT_MS=$((($(date +%s%N) - t) / 1000000))
+    if [[ ! $SLOT =~ ^[0-9]+$ ]] || ((SLOT >= slots)); then
+        emit_fatal "tracing admission: no $kind slot came free within the shared $((deadline / 2))s admission budget ($slots slots in $dir); refusing to run unadmitted"
     fi
+    eval "exec $hold>&\${fds[$SLOT]}"
     for fd in "${fds[@]}"; do exec {fd}>&-; done
+}
+acquire_slots() {
+    [[ ${HERMIT_E2E_ROUTE:-} == local ]] || return 0
+    # One budget for both pools, so a KVM cell can't spend half its
+    # deadline twice.
+    SLOT_BUDGET_S=$((deadline / 2))
+    acquire_slot tracing "${HERMIT_TRACING_SLOTS:-32}" "${HERMIT_TRACING_SLOT_DIR:-/tmp/hermit-tracing-slots-$(id -u)}" 8
+    tracing_slot=$SLOT tracing_slot_wait_ms=$SLOT_WAIT_MS
+    SLOT_BUDGET_S=$((SLOT_BUDGET_S - SLOT_WAIT_MS / 1000))
+    ((SLOT_BUDGET_S > 0)) || SLOT_BUDGET_S=0
+    [[ $BACKEND == kvm ]] || return 0
+    acquire_slot KVM "${HERMIT_E2E_KVM_SLOTS:-16}" "${HERMIT_E2E_KVM_SLOT_DIR:-/tmp/hermit-e2e-kvm-slots-$(id -u)}" 9
+    kvm_slot=$SLOT kvm_slot_wait_ms=$SLOT_WAIT_MS
 }
 
 bundle_mode=${CELL_BUNDLE_MODE:-shared}
@@ -726,7 +755,7 @@ out=$W/out
 sweep_rc=0
 case $container in
 "")
-    acquire_kvm_slot
+    acquire_slots
     # What is left of the deadline after the setup above and any wait for a KVM slot.
     deadline=$((deadline - ($(date +%s%N) - t0) / 1000000000))
     ((deadline > 10)) || deadline=10
@@ -758,7 +787,7 @@ case $container in
         "$B/bin/test-harness" run --repo-root "$B/src" --source-sha "$SHA" \
         --test "$TEST" --mode "$MODE" --backend "$BACKEND" --prebuilt --parity-plan-of-test \
         --results "$out/results.jsonl" --junit "$out/junit.xml" --tpx-json "$out/tpx.jsonl" \
-        "${refusal_args[@]}" "${extra[@]}" "$@" >"$W/harness.stdout" 2>"$W/harness.stderr" 9>&-
+        "${refusal_args[@]}" "${extra[@]}" "$@" >"$W/harness.stdout" 2>"$W/harness.stderr" 7>&- 8>&- 9>&-
     harness_rc=$?
     # The sweep's hang-only backstop (see end_harness_session): what Tpx's timeout leaves
     # the cell now, less 15 s for the rest of the cell, and at least 5 s.
@@ -916,7 +945,7 @@ exec "$@"'
     # after the bundle preparation above, and the harness that less 15 s for starting and
     # removing the container, so a hung container is stopped here, with its artifacts, before Tpx.
     # A KVM cell's wait for a slot comes out of the same deadline.
-    acquire_kvm_slot
+    acquire_slots
     outer=$((deadline - ($(date +%s%N) - t0) / 1000000000))
     ((outer > 25)) || outer=25
     deadline=$((outer - 15))
@@ -948,7 +977,7 @@ exec "$@"'
         /src/bundle/bin/test-harness run --repo-root /src/bundle/src --source-sha "$SHA" \
         --test "$TEST" --mode "$MODE" --backend "$BACKEND" --prebuilt --parity-plan-of-test \
         --results "$o/results.jsonl" --junit "$o/junit.xml" --tpx-json "$o/tpx.jsonl" \
-        "${inner_refusal_args[@]}" "${extra[@]}" "$@" >"$W/harness.stdout" 2>"$W/harness.stderr" 9>&-
+        "${inner_refusal_args[@]}" "${extra[@]}" "$@" >"$W/harness.stdout" 2>"$W/harness.stderr" 7>&- 8>&- 9>&-
     harness_rc=$?
     fi
     ;;
@@ -1050,6 +1079,7 @@ json.dump({
     "container": os.environ.get("HERMIT_E2E_CONTAINER", ""),
     "container_reason": os.environ.get("HERMIT_E2E_CONTAINER_REASON", ""),
     "empty_workdir": "$workdir",
+    "tracing_slot": "$tracing_slot", "tracing_slot_wait_ms": $tracing_slot_wait_ms,
     "kvm_slot": "$kvm_slot", "kvm_slot_wait_ms": $kvm_slot_wait_ms,
     "bundle_mode": "$bundle_mode", "bundle_prep_ns": $bundle_prep_ns,
     "harness_rc": $harness_rc, "outcome": "$outcome", "deadline_s": $deadline,

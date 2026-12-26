@@ -63,6 +63,10 @@ def gated_test(
         require_gates,
     )  # @unused
 
+def tracing_sh_test(name, test, slots = 1):
+    # No slot pool here: the open-source build runs the test as it is.
+    native.sh_test(name = name, args = [], test = test, deps = [test])
+
 def excluded_paths_test(name = "excluded-paths-test"):
     _unused = (name,)  # @unused
 

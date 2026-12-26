@@ -20,6 +20,7 @@ load(
     "kept_cells",
     "required_host_caps",
 )
+load("@fbcode_macros//build_defs:export_files.bzl", "buck_export_file")
 load("@fbcode_macros//build_defs:fbcode_configured_alias.bzl", "fbcode_configured_alias")
 load("@fbcode_macros//build_defs:native_rules.bzl", "buck_filegroup", "buck_genrule")
 load("@fbsource//tools/target_determinator/macros:ci.bzl", "ci")
@@ -28,6 +29,12 @@ load(":re_exclusions.json", _RE_EXCLUSIONS = "value")
 load(":subset.bzl", "subset_categories", "subset_cells", "subset_excluded_backends", "subset_required_host_caps")
 
 oncall("hermit")
+
+buck_export_file(
+    name = "cell.sh",
+    src = "cell.sh",
+    visibility = ["//hermetic_infra/hermit/fb-only/gated_tests/tests:"],
+)
 
 # bin/: the harness and the planner it finds beside its own executable, under
 # the names the cells call them by.

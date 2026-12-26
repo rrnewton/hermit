@@ -366,7 +366,7 @@ def hermit_chaos_stress_test(name, bin_target, preempt_interval, max_iterations,
             "--cpu-profile=x86-64-v2",
             "--max-timeslice=" + str(preempt_interval),
         ] + passover_args,
-        env = {},
+        env = {"HERMIT_TRACING_SLOT_COUNT": "4"},
         # Four Hermit processes in flight: account the target as
         # multiple CPU slots, not one.
         labels = ["heavyweight"],
