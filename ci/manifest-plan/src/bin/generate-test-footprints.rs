@@ -450,7 +450,14 @@ fn load_rules(
                 die(format!("{location}: unknown portable DAG node `{node}`"));
             }
         }
-        for package in strings(raw_rule, "packages", &location) {
+        let named = strings(raw_rule, "packages", &location);
+        // `["*"]` is every workspace package, including ones added later.
+        let rule_packages: Vec<String> = if named == ["*"] {
+            packages.keys().cloned().collect()
+        } else {
+            named
+        };
+        for package in rule_packages {
             if !packages.contains_key(&package) {
                 die(format!("{location}: unknown workspace package `{package}`"));
             }
@@ -1141,6 +1148,51 @@ mod tests {
             name: name.to_owned(),
             root: name.to_owned(),
             dependencies: dependencies.iter().map(|item| (*item).to_owned()).collect(),
+        }
+    }
+
+    #[test]
+    fn a_star_package_rule_reaches_every_package() {
+        let packages = BTreeMap::from([
+            ("base".into(), package("base", &[])),
+            ("top".into(), package("top", &["base"])),
+        ]);
+        let nodes = BTreeSet::from(["check.every".to_string(), "test.one".to_string()]);
+        let policy = json!({"package_rules": [
+            {"packages": ["*"], "nodes": ["check.every"]},
+            {"packages": ["top"], "nodes": ["test.one"]},
+        ]});
+        let rules = load_rules(&policy, &packages, &nodes);
+        assert_eq!(rules["base"].nodes, BTreeSet::from(["check.every".into()]));
+        assert_eq!(
+            rules["top"].nodes,
+            BTreeSet::from(["check.every".into(), "test.one".into()])
+        );
+    }
+
+    /// Every Rust source and manifest of a workspace package selects the
+    /// unsafe census, through the committed policy's `"*"` package rule.
+    #[test]
+    fn every_committed_package_footprint_selects_the_unsafe_census() {
+        let footprints: Value =
+            serde_json::from_str(include_str!("../../../test-footprints.json")).unwrap();
+        let packages: Vec<&Value> = footprints["footprints"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|entry| {
+                entry["_why"]
+                    .as_str()
+                    .is_some_and(|why| why.starts_with("@generated: Cargo package"))
+            })
+            .collect();
+        assert!(!packages.is_empty());
+        for entry in packages {
+            assert!(
+                strings(entry, "nodes", "footprints").contains(&"check.unsafe_census".to_string()),
+                "{}",
+                entry["_why"]
+            );
         }
     }
 

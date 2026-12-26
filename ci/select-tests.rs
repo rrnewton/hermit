@@ -3040,6 +3040,69 @@ fn self_test() {
                 .all(|node| core_dag.resolve_selection_node(node).is_some())
         }),
     );
+    // Every tracked Rust file and Cargo manifest selects the unsafe census,
+    // or the full suite. A footprint that names such a file without the
+    // census would let a change to its unsafe code skip the gate; this
+    // covers every such file, not a list of known ones. It reads the
+    // footprints themselves, so it holds whatever global fallback `select`
+    // applies on top of them (today, full for anything not DBT-only).
+    let census_or_full = |path: &String| {
+        if matches_any(&core_fp.force_full, path) {
+            return true;
+        }
+        let mut nodes = BTreeSet::new();
+        let mut hit = false;
+        for entry in &core_fp.footprints {
+            if matches_any(&entry.paths, path) {
+                core_fp.expand(&entry.nodes, &mut nodes, &mut BTreeSet::new());
+                hit = true;
+            }
+        }
+        for rule in &core_fp.backend_rules {
+            if backend_rule_matches(rule, path) {
+                if rule.tier == "core" {
+                    return true;
+                }
+                core_fp.expand(&rule.extra_nodes, &mut nodes, &mut BTreeSet::new());
+                hit = true;
+            }
+        }
+        // Unmatched and not inert is unknown, which selects the full suite.
+        (!hit && !matches_any(&core_fp.ci_irrelevant, path))
+            || core_dag
+                .close_over_deps(&nodes)
+                .contains("check.unsafe_census")
+    };
+    let tracked: Vec<String> = Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["ls-files", "--", ":(glob)**/*.rs", ":(glob)**/Cargo.toml"])
+        .output()
+        .ok()
+        .filter(|out| out.status.success())
+        .map(|out| {
+            String::from_utf8_lossy(&out.stdout)
+                .lines()
+                .map(str::to_string)
+                .collect()
+        })
+        .unwrap_or_default();
+    let escaping: Vec<&String> = tracked
+        .iter()
+        .filter(|path| {
+            let selection = select(&core_fp, &core_dag, &[(*path).clone()]);
+            let selected = selection.decision == Decision::Full
+                || selection.nodes.contains("check.unsafe_census");
+            !(selected && census_or_full(path))
+        })
+        .collect();
+    for path in &escaping {
+        println!("     selects neither check.unsafe_census nor the full suite: {path}");
+    }
+    check(
+        "every tracked .rs file and Cargo.toml selects check.unsafe_census or the full suite",
+        !tracked.is_empty() && escaping.is_empty(),
+    );
     // Affected-super selection (4741 class): a super node's own input
     // names that node even though the portable decision is Full (the
     // files live under force_full ci/** / scripts/lib/**). Before this,

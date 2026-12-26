@@ -60,6 +60,7 @@
       "_why": "@generated: Cargo package `hermit-manifest-plan`; reverse-dependent closure: hermit-manifest-plan.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -77,6 +78,7 @@
       "e2e_all": true,
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "e2e.manifest_applications_on_host",
@@ -111,6 +113,7 @@
       "e2e_all": true,
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "e2e.manifest_applications_on_host",
@@ -145,6 +148,7 @@
       "e2e_all": true,
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "e2e.manifest_applications_on_host",
@@ -193,6 +197,7 @@
       ],
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -210,6 +215,7 @@
       "e2e_all": true,
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "e2e.manifest_applications_on_host",
@@ -254,6 +260,7 @@
       "_why": "@generated: Cargo package `hermit-detcore-tests`; reverse-dependent closure: hermit-detcore-tests.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -271,6 +278,7 @@
       "_why": "@generated: Cargo package `hermit-lit-guests`; reverse-dependent closure: hermit-lit-guests.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -287,6 +295,7 @@
       "e2e_all": true,
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "e2e.manifest_applications_on_host",
@@ -322,6 +331,7 @@
       "nodes": [
         "build.workspace",
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "e2e.manifest_chaos_c_on_host",
@@ -341,6 +351,7 @@
       "e2e_all": true,
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "e2e.manifest_applications_on_host",
@@ -372,6 +383,7 @@
       "e2e_all": true,
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "e2e.manifest_applications_on_host",
@@ -412,6 +424,7 @@
       "_why": "@generated: Cargo package `hermit-fetch`; reverse-dependent closure: hermit-fetch.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -427,6 +440,7 @@
       "_why": "@generated: Cargo package `hermit-fetch-core`; reverse-dependent closure: hermit-fetch-core.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -442,6 +456,7 @@
       "_why": "@generated: Cargo package `hermit-fetch-https`; reverse-dependent closure: hermit-fetch-https.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -458,6 +473,7 @@
       "e2e_all": true,
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "e2e.manifest_applications_on_host",
@@ -498,6 +514,7 @@
       "_why": "@generated: Cargo package `hermit-record`; reverse-dependent closure: hermit-cdylib, hermit-record, hermit-run.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -522,6 +539,7 @@
       "_why": "@generated: Cargo package `hermit-record-format`; reverse-dependent closure: hermit-cdylib, hermit-record, hermit-record-format, hermit-replay, hermit-run.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -546,6 +564,7 @@
       "_why": "@generated: Cargo package `hermit-replay`; reverse-dependent closure: hermit-cdylib, hermit-replay, hermit-run.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -571,6 +590,7 @@
       "e2e_all": true,
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "e2e.manifest_applications_on_host",
@@ -610,6 +630,7 @@
       "_why": "@generated: Cargo package `hermit-run-choices`; reverse-dependent closure: hermit-cdylib, hermit-run, hermit-run-choices, hermit-run-ptrace.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -634,6 +655,7 @@
       "_why": "@generated: Cargo package `hermit-run-kvm`; reverse-dependent closure: hermit-cdylib, hermit-run, hermit-run-kvm.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -658,6 +680,7 @@
       "_why": "@generated: Cargo package `hermit-run-ptrace`; reverse-dependent closure: hermit-cdylib, hermit-run, hermit-run-ptrace.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -682,6 +705,7 @@
       "_why": "@generated: Cargo package `hermit-verify`; reverse-dependent closure: hermit-verify.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -697,6 +721,7 @@
       "_why": "@generated: Cargo package `hermit-inguest-engine`; reverse-dependent closure: hermit-inguest-engine.",
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "lint.clippy_on_host",
@@ -713,6 +738,7 @@
       "e2e_all": true,
       "nodes": [
         "build.workspace_on_host",
+        "check.unsafe_census",
         "doc.doctests_on_host",
         "doc.rustdoc_on_host",
         "e2e.manifest_applications_on_host",
@@ -839,12 +865,23 @@
     {
       "_why": "Standalone checks map to their own portable DAG node.",
       "nodes": [
-        "check.linuxemu_unsafe"
+        "check.unsafe_census"
       ],
       "paths": [
-        "scripts/check-linuxemu-unsafe.rs",
-        "scripts/check-linuxemu-unsafe-test.sh",
-        "scripts/linuxemu-unsafe-baseline.txt"
+        "scripts/unsafe-baseline.txt",
+        "scripts/unsafe-scope.toml"
+      ]
+    },
+    {
+      "_why": "Rust files and manifests outside every workspace package that another path rule already matches, so they no longer fall back to the full suite: the unsafe census counts them. ci/select-tests.rs --self-test requires every tracked .rs file and Cargo.toml to select the census or the full suite.",
+      "nodes": [
+        "check.unsafe_census"
+      ],
+      "paths": [
+        "scripts/check-linuxemu-graph.rs",
+        "scripts/check-skill-discovery.rs",
+        "scripts/import-agent-utils-skills.rs",
+        "tests/reproducible-builds/build-time-0.1.3/Cargo.toml"
       ]
     },
     {

@@ -45,7 +45,7 @@
     "selftest.verify_submodules",
     "check.gvisor_vendoring",
     "check.linuxemu_graph",
-    "check.linuxemu_unsafe"
+    "check.unsafe_census"
   ],
   "build_debug_nodes": [
     "e2e.audit_compile_c_programs",

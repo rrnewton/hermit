@@ -744,3 +744,41 @@ buck_filegroup(
     ],
     visibility = ["//hermetic_infra/hermit/fb-only/contract_checks:"],
 )
+
+# Hermit's tree as the unsafe census reads it: every .rs file and Cargo.toml,
+# with the baseline and the test-only list (scripts:census-files). The glob
+# stops at subpackages, so each one exports its own census-files, mapped here
+# or in its nearest package above. The per-diff gate
+# (reverie/fb-only/unsafe_census) names a missing package whose files the
+# baseline holds or whose manifest a workspace lists; a newer one is caught
+# by the base check in hermit/fb-only/ci.sh, which reads the exported tree
+# from the checkout; Rust under fb-only/ is outside the census either way.
+buck_filegroup(
+    name = "census-files",
+    srcs = {
+        "benchmarks": "//hermetic_infra/hermit/benchmarks:census-files",
+        "ci": "//hermetic_infra/hermit/ci:census-files",
+        "common": "//hermetic_infra/hermit/common:census-files",
+        "constraints": "//hermetic_infra/hermit/constraints:census-files",
+        "detcore": "//hermetic_infra/hermit/detcore:census-files",
+        "detcore-model": "//hermetic_infra/hermit/detcore-model:census-files",
+        "flaky-tests": "//hermetic_infra/hermit/flaky-tests:census-files",
+        "hermit-cli": "//hermetic_infra/hermit/hermit-cli:census-files",
+        "hermit-fetch": "//hermetic_infra/hermit/hermit-fetch:census-files",
+        "hermit-fetch-core": "//hermetic_infra/hermit/hermit-fetch-core:census-files",
+        "hermit-fetch-https": "//hermetic_infra/hermit/hermit-fetch-https:census-files",
+        "hermit-record": "//hermetic_infra/hermit/hermit-record:census-files",
+        "hermit-record-format": "//hermetic_infra/hermit/hermit-record-format:census-files",
+        "hermit-replay": "//hermetic_infra/hermit/hermit-replay:census-files",
+        "hermit-resources": "//hermetic_infra/hermit/hermit-resources:census-files",
+        "hermit-run-choices": "//hermetic_infra/hermit/hermit-run-choices:census-files",
+        "hermit-run-kvm": "//hermetic_infra/hermit/hermit-run-kvm:census-files",
+        "hermit-run-ptrace": "//hermetic_infra/hermit/hermit-run-ptrace:census-files",
+        "hermit-verify": "//hermetic_infra/hermit/hermit-verify:census-files",
+        "scripts": "//hermetic_infra/hermit/scripts:census-files",
+        "tests": "//hermetic_infra/hermit/tests:census-files",
+    }
+    | {src: src for src in glob(["**/*.rs", "**/Cargo.toml"], exclude = ["fb-only/**"])},
+    target_compatible_with = ["fbcode//opensource/macros:broken-in-oss"],
+    visibility = ["//hermetic_infra/reverie/fb-only/unsafe_census:"],
+)

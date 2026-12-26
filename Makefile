@@ -43,7 +43,7 @@ HERMIT_DEBUG_BIN ?= target/debug/hermit
 .PHONY: build install-deps install-hooks release-core prune-stale-release help checkout-all check-build-tools \
 	install-build-tools check-submodules verify-submodules check-skill-discovery validate validate-plan \
 	validate-self-test validate-timeout-layers-test lint lint-parent-checks lint-musl-detcore lint-script-tests fmt \
-	validate-kvm validate-dbt validate-sabre validate-e9patch
+	validate-kvm validate-dbt validate-sabre validate-e9patch unsafe-census
 
 build: prune-stale-release install-deps ## Build the development Hermit binary with first-party backends
 	@echo 'make: building the hermit binary (dev profile, ptrace/kvm/liteinst)'
@@ -145,6 +145,12 @@ validate-timeout-layers-test: ## Live bracket for step/scope timeouts (requires 
 
 check-skill-discovery: ## Verify Claude and stock Codex discover the same product skills
 	./scripts/check-skill-discovery.rs
+
+unsafe-census: verify-submodules ## Hold unsafe code to scripts/unsafe-baseline.txt, as CI's check.unsafe_census does
+	./reverie/scripts/unsafe-census.rs --root . --landing-var HERMIT_LANDING_BRANCH check --base auto
+	./reverie/scripts/unsafe-census.rs --root . compare-cargo-metadata
+	cargo fetch --locked
+	./reverie/scripts/unsafe-census.rs --root . compare-dep-info --skip-workspace 'liteinst-runtime-build=its build script builds and qualifies the LiteInst runtime in a nested cargo build (it needs HERMIT_LITEINST_STAGE and HERMIT_LITEINST_REVERIE_PIN and writes the staged runtime), which scripts/stage-liteinst-runtime.sh does for validation'
 
 # `make lint` mirrors the lint portion of canonical local validation, so a
 # developer can reproduce every lint failure locally before pushing. Cheap checks run first for

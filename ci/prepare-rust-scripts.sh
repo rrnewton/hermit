@@ -193,6 +193,32 @@ done <<<"$tracked"
     echo 'prepare-rust-scripts: no tracked rust-script entrypoints found' >&2
     exit 2
 }
+# Submodule rust-scripts the validation runs, named in
+# ci/rust-script-submodule-entrypoints.txt: the tracked-file scan above sees
+# only this checkout's own files. ci/rust-script-bin/rust-script reads the same
+# list, so a named entrypoint runs only its prepared artifact.
+submodule_entrypoints=()
+while IFS= read -r source || [[ -n $source ]]; do
+    [[ -z $source || $source == \#* ]] && continue
+    [[ -f $source ]] || {
+        printf 'prepare-rust-scripts: named submodule entrypoint %s is missing; check out the submodule\n' \
+            "$source" >&2
+        exit 2
+    }
+    IFS= read -r first <"$source" || {
+        printf 'prepare-rust-scripts: cannot read %s\n' "$source" >&2
+        exit 2
+    }
+    [[ $first == '#!/usr/bin/env -S rust-script --force' ]] || {
+        printf 'prepare-rust-scripts: named submodule entrypoint %s is not a rust-script\n' "$source" >&2
+        exit 2
+    }
+    submodule_entrypoints+=("$source")
+    entrypoints+=("$source")
+    if grep -q '#\[cfg(test)\]' -- "$source"; then
+        test_entrypoints+=("$source")
+    fi
+done <ci/rust-script-submodule-entrypoints.txt
 
 state_input=$(mktemp)
 state_after=$(mktemp)
@@ -218,6 +244,13 @@ write_state() {
         printf 'untracked=%s\n' "$source"
         sha256sum -- "$source"
     done < <(git ls-files --others --exclude-standard -z | sort -z)
+    # This checkout's diff shows a submodule only by its commit, so bind the
+    # named submodule entrypoints' own bytes.
+    local source
+    for source in "${submodule_entrypoints[@]}"; do
+        printf 'submodule-entrypoint=%s\n' "$source"
+        sha256sum -- "$source"
+    done
 }
 write_state >"$state_input"
 state=$(sha256sum "$state_input" | awk '{print $1}')

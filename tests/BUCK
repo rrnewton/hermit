@@ -896,3 +896,20 @@ buck_filegroup(
     ]),
     visibility = ["//hermetic_infra/hermit/fb-only/contract_checks:"],
 )
+
+# This package's .rs files and Cargo manifests, with its subpackages', for the
+# unsafe census's hermit:census-files (reverie/fb-only/unsafe_census).
+buck_filegroup(
+    name = "census-files",
+    srcs = {
+        "bin": "//hermetic_infra/hermit/tests/bin:census-files",
+        "c": "//hermetic_infra/hermit/tests/c:census-files",
+        "debugger": "//hermetic_infra/hermit/tests/debugger:census-files",
+        "gvisor": "//hermetic_infra/hermit/tests/gvisor:census-files",
+        "runtime": "//hermetic_infra/hermit/tests/runtime:census-files",
+        "util": "//hermetic_infra/hermit/tests/util:census-files",
+    }
+    | {src: src for src in glob(["**/*.rs", "**/Cargo.toml"])},
+    target_compatible_with = ["fbcode//opensource/macros:broken-in-oss"],
+    visibility = ["//hermetic_infra/hermit:"],
+)

@@ -1,0 +1,45 @@
+# What the unsafe census doesn't count as this repository's production code,
+# for reverie/scripts/unsafe-census.rs.
+#
+# The census counts every bin, lib and build script as production unless it
+# is declared here. Every run re-checks each declaration:
+#
+# [[guest]]                  # a bin that only tests build and run
+# package = "<package>"
+# bin = "<bin target>"
+# evidence = "<path to the test that builds and runs it; it must name the bin>"
+#
+# [[test-package]]           # a package only dev-dependencies reach
+# name = "<package>"         # refused if a normal or build dependency chain
+#                            # from any other package reaches it
+#
+# A new declaration moves code out of production, so the baseline records it
+# and it needs a `write --justify-test-only` line for the review seat.
+#
+# The guest bins that Hermit's Buck tests build by glob (tests/rust/*.rs and
+# the lit, flaky and workdir guests) name no bin in any test file, so they
+# count as production until an evidence form for glob-built guests exists.
+
+[[test-package]]
+name = "detcore-testutils"
+
+[[test-package]]
+name = "hermit-test-workdir"
+
+[[test-package]]
+name = "test-allocator"
+
+# [[external-root]]         # a directory holding another repository
+# dir = "<directory>"       # it must lie in a workspace exclude, an
+# reason = "<why>"          # --exclude-dir, or above the root
+#
+# A production path dependency must land on a package this census counts or
+# under a root declared here. A workspace exclude alone doesn't excuse one,
+# since Cargo builds a path dependency that sits in an excluded directory
+# without complaint. The baseline records each root, and a new one needs a
+# `write --justify-external-root` line. Reverie is the only repository Hermit
+# depends on by path; agent-utils comes from git, and third-party/rr is C++.
+
+[[external-root]]
+dir = "reverie"
+reason = "the Reverie submodule, which its own census holds"

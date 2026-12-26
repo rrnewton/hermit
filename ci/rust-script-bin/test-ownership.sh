@@ -250,4 +250,31 @@ for result in failure empty missing unrelated; do
     expect_refusal 'cannot establish Git ownership for repository script'
 done
 
-echo 'rust-script ownership: prepared, external, nested, inherited-location, and refusal controls passed'
+unset HERMIT_TEST_GIT_OWNER_RESULT
+
+# A submodule entrypoint named in ci/rust-script-submodule-entrypoints.txt
+# belongs to a separate Git checkout, yet runs only its prepared artifact, and
+# refuses by name when the producer manifest lacks it. Other sources in the
+# same submodule still go to their own runner.
+case_label='named submodule entrypoint'
+submodule="$root/reverie"
+mkdir -p "$submodule/scripts"
+git -C "$submodule" init -q
+cp "$listed" "$submodule/scripts/unsafe-census.rs"
+cp "$listed" "$submodule/scripts/other.rs"
+printf '%s\n' '# comment' 'reverie/scripts/unsafe-census.rs' > "$root/ci/rust-script-submodule-entrypoints.txt"
+cp "$published/manifest.tsv" "$published/manifest.saved"
+printf 'reverie/scripts/unsafe-census.rs\trun\ttest\n' >> "$published/manifest.tsv"
+invoke --force "$submodule/scripts/unsafe-census.rs" -- check
+expect_output prepared -- check
+[[ ! -s "$HERMIT_TEST_RUST_SCRIPT_CALLS" ]]
+invoke --force "$submodule/scripts/other.rs" -- check
+expect_output delegated --force "$submodule/scripts/other.rs" -- check
+cmp "$scratch/stdout" "$HERMIT_TEST_RUST_SCRIPT_CALLS"
+case_label='named submodule entrypoint without a prepared artifact'
+mv "$published/manifest.saved" "$published/manifest.tsv"
+invoke --force "$submodule/scripts/unsafe-census.rs" -- check
+expect_refusal 'producer manifest has no unique entry for reverie/scripts/unsafe-census.rs'
+rm -f -- "$root/ci/rust-script-submodule-entrypoints.txt"
+
+echo 'rust-script ownership: prepared, external, nested, inherited-location, named-submodule, and refusal controls passed'

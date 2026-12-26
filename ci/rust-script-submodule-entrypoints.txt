@@ -1,0 +1,6 @@
+# Rust-scripts in submodules that Hermit's validation runs. ci/prepare-rust-scripts.sh
+# prepares each one by name, beside this checkout's own tracked entrypoints,
+# and ci/rust-script-bin/rust-script runs only its prepared artifact (refusing
+# by name when it is missing), never the compiler. One checkout-relative path
+# per line.
+reverie/scripts/unsafe-census.rs
