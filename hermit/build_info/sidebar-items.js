@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["current","source_revision"],"struct":["BuildFeatures","BuildInfo","SourceRevision"]};

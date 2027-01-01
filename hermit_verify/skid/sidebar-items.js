@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DISQUALIFYING_PREFIXES","HERMIT_OUTCOMES","SKID_ATTEMPTS","SKID_OVERSHOOT_REFUSAL_PREFIX","SKID_RETRY_FILE_ENV"],"enum":["RunOutcome"],"fn":["classify","is_skid_refusal","record_retry","retry_file"]};

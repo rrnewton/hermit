@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["DescriptorKind"],"struct":["DescriptorAccess","DescriptorSnapshot","PtraceHost"],"trait":["RecordHost"]};

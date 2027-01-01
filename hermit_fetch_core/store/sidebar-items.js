@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["OBJECTS_DIR"],"struct":["Store"]};

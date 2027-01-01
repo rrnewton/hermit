@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["AcceptSlotRefusal"],"fn":["check_descriptor_table_tokens","remember_materialized_object","spawn_tracer"],"struct":["NamedDivergence","ReplayMaterializationScope","ReplayerWithHost","SpawnedReplay"],"type":["Replayer","SpawnTracer","Tracer"]};

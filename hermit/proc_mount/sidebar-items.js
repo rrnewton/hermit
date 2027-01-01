@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["READONLY_WARNING"],"fn":["report_pipe","send_proc_mode","warn_if_readonly_proc","warn_if_reported_readonly_proc"]};

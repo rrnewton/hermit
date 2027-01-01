@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="The one x86-64-v3 host-fact predicate, included exactly as `ci/nextest-test-results.rs` includes it, so a manifest cell’s counted skip is decided by the same code as every other path’s. This crate links the real `detcore-model`, so no constant is pinned. The typed x86-64-v3 host-fact refusal of one finished Hermit run, shared by the integration-test harnesses that convert it into a counted skip. A host fact is a refusal Hermit itself treats as a fact of the host (the forms `crate::host_fact_v3::is_host_fact_reason` accepts): the FPU-reload XINUSE instability and the XCR0 coverage/pairing sentences, plus the kernel floor checked before the probe. Load- or timing-dependent refusals (interrupt-counter calibration, an inconclusive cell, the wall deadline, a lost PMU counter, I/O or peer failures, the repetitions and hypervisor-exit instabilities) are never host facts and never qualify. The Buck shell-test runner reaches this same predicate through `host_fact_v3_verdict.rs` beside it."><title>hermit_manifest_plan::host_fact_v3 - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="hermit_manifest_plan" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module host_fact_v3</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../hermit_manifest_plan/index.html">hermit_<wbr>manifest_<wbr>plan</a><span class="version">0.5.8</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module host_<wbr>fact_<wbr>v3</a></h2><h3><a href="#constants">Module Items</a></h3><ul class="block"><li><a href="#constants" title="Constants">Constants</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate hermit_<wbr>manifest_<wbr>plan</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">hermit_manifest_plan</a></div><h1>Module <span>host_<wbr>fact_<wbr>v3</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/hermit_manifest_plan/hermit-cli/tests/common/host_fact_v3.rs.html#9-281">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>The one x86-64-v3 host-fact predicate, included exactly as
+<code>ci/nextest-test-results.rs</code> includes it, so a manifest cell’s
+counted skip is decided by the same code as every other path’s.
+This crate links the real <code>detcore-model</code>, so no constant is pinned.
+The typed x86-64-v3 host-fact refusal of one finished Hermit run,
+shared by the integration-test harnesses that convert it into a
+counted skip. A host fact is a refusal Hermit itself treats as a
+fact of the host (the forms <a href="fn.is_host_fact_reason.html" title="fn hermit_manifest_plan::host_fact_v3::is_host_fact_reason"><code>crate::host_fact_v3::is_host_fact_reason</code></a> accepts): the FPU-reload XINUSE
+instability and the XCR0 coverage/pairing sentences, plus the
+kernel floor checked before the probe. Load- or timing-dependent
+refusals (interrupt-counter calibration, an inconclusive cell,
+the wall deadline, a lost PMU counter, I/O or peer failures, the
+repetitions and hypervisor-exit instabilities) are never host
+facts and never qualify. The Buck shell-test runner reaches
+this same predicate through <code>host_fact_v3_verdict.rs</code> beside it.</p>
+</div></details><h2 id="constants" class="section-header">Constants<a href="#constants" class="anchor">§</a></h2><dl class="item-table"><dt><a class="constant" href="constant.FACT_XCR0_COVERAGE.html" title="constant hermit_manifest_plan::host_fact_v3::FACT_XCR0_COVERAGE">FACT_<wbr>XCR0_<wbr>COVERAGE</a></dt><dt><a class="constant" href="constant.FACT_XINUSE_UNSTABLE.html" title="constant hermit_manifest_plan::host_fact_v3::FACT_XINUSE_UNSTABLE">FACT_<wbr>XINUSE_<wbr>UNSTABLE</a></dt><dt><a class="constant" href="constant.FACT_XSTATE_PRE_5_16.html" title="constant hermit_manifest_plan::host_fact_v3::FACT_XSTATE_PRE_5_16">FACT_<wbr>XSTATE_<wbr>PRE_<wbr>5_<wbr>16</a></dt><dt><a class="constant" href="constant.LABEL_CHECK_X86_64_V3.html" title="constant hermit_manifest_plan::host_fact_v3::LABEL_CHECK_X86_64_V3">LABEL_<wbr>CHECK_<wbr>X86_<wbr>64_<wbr>V3</a></dt><dt><a class="constant" href="constant.LABEL_KIND_HOST_CAPABILITY.html" title="constant hermit_manifest_plan::host_fact_v3::LABEL_KIND_HOST_CAPABILITY">LABEL_<wbr>KIND_<wbr>HOST_<wbr>CAPABILITY</a></dt><dd>The typed host-capability label kind a host fact can
+mint. No gate accepts a skip on this record yet: census is not
+fed outcomes in production and the zero-skips gate does not
+read labels; wiring the two is the named follow-up. A
+free-text skip reason never earns one regardless. <code>fact</code> is
+one of the <a href="fn.host_fact_fact.html" title="fn hermit_manifest_plan::host_fact_v3::host_fact_fact"><code>host_fact_fact</code></a> values.</dd><dt><a class="constant" href="constant.PROBE_REFUSAL_SEAM_ENV.html" title="constant hermit_manifest_plan::host_fact_v3::PROBE_REFUSAL_SEAM_ENV">PROBE_<wbr>REFUSAL_<wbr>SEAM_<wbr>ENV</a></dt><dt><a class="constant" href="constant.REQUIRE_V3_ENV.html" title="constant hermit_manifest_plan::host_fact_v3::REQUIRE_V3_ENV">REQUIRE_<wbr>V3_<wbr>ENV</a></dt><dd>The environment variables whose presence forbids the counted
+skip on every path (the Rust harness and the verdict binary
+alike): v3 explicitly required by the test’s configuration, or
+a test seam that makes Hermit refuse on any host, whose planted
+texts copy host-fact forms and so cannot be told from a host
+fact by stderr alone.</dd><dt><a class="constant" href="constant.SKIP_ABORT_EXIT.html" title="constant hermit_manifest_plan::host_fact_v3::SKIP_ABORT_EXIT">SKIP_<wbr>ABORT_<wbr>EXIT</a></dt><dd>The exit status the abort leaves by: outside Hermit’s own codes
+(0 guest, 1 divergence, 122 policy refusal, 125 internal, 126/127
+guest faults) and libtest’s 101, so the runner can require it
+exactly and no catch_unwind can continue past it.
+run_node.py’s V3_SKIP_ABORT_EXIT mirrors this value.</dd><dt><a class="constant" href="constant.SKIP_ABORT_PREFIX.html" title="constant hermit_manifest_plan::host_fact_v3::SKIP_ABORT_PREFIX">SKIP_<wbr>ABORT_<wbr>PREFIX</a></dt><dd>The panic payload a harness abort on a host-fact refusal carries,
+so the runner can tell the refusal that ended the case from a
+marker recorded beside an unrelated later failure.</dd><dt><a class="constant" href="constant.SKIP_ISSUE_XSAVE.html" title="constant hermit_manifest_plan::host_fact_v3::SKIP_ISSUE_XSAVE">SKIP_<wbr>ISSUE_<wbr>XSAVE</a></dt><dd>The bead a skip names: XSAVE-family interception is the
+capability that would let the case run on a refusing host.
+(No KVM bead is emitted: an explicit v3 profile on KVM is refused
+by request checking, never by the host-fact probe, so no launch
+this detector qualifies is a KVM one.)</dd><dt><a class="constant" href="constant.XCR0_SEAM_ENV.html" title="constant hermit_manifest_plan::host_fact_v3::XCR0_SEAM_ENV">XCR0_<wbr>SEAM_<wbr>ENV</a></dt></dl><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.assert_decided_host_fact.html" title="fn hermit_manifest_plan::host_fact_v3::assert_decided_host_fact">assert_<wbr>decided_<wbr>host_<wbr>fact</a></dt><dd>The ONE shared skip guard for v3-outcome manifest skips:
+only a decided host fact - the manifest reason is exactly
+<code>qualification-refused</code> AND its detail is a host fact
+(<a href="fn.is_host_fact_reason.html" title="fn hermit_manifest_plan::host_fact_v3::is_host_fact_reason"><code>is_host_fact_reason</code></a>) - may reach a counted skip. Every
+v3-outcome skip in the harnesses calls this first, so an
+undecided or otherwise load-dependent outcome fails by name
+instead of skipping.</dd><dt><a class="fn" href="fn.bead_for.html" title="fn hermit_manifest_plan::host_fact_v3::bead_for">bead_<wbr>for</a></dt><dd>The bead for a launch, from its decided facts: an explicit
+profile other than x86-64-v3 never requests v3; an explicit v3
+profile or an auto choice both need a launch that can present
+v3 (<code>admits</code>) — explicitly, or through a guest declaring more
+than x86-64-v2 (<code>needs</code>). Pure, so the matrix is unit-tested
+in the dedicated host_fact_v3 test binary without touching a
+Hermit invocation.</dd><dt><a class="fn" href="fn.env_forbids_skip.html" title="fn hermit_manifest_plan::host_fact_v3::env_forbids_skip">env_<wbr>forbids_<wbr>skip</a></dt><dd>Whether the launch environment forbids the counted skip:
+<code>REQUIRE_V3_ENV=1</code> (the case must run or fail by name), or
+either refusal seam set to any value (the refusal may be
+seam-made, not this host’s qualification). <code>get</code> resolves a
+variable for the launch: the harness passes its command-aware
+lookup, the verdict binary its own process environment, which
+its runner sets to the test’s. Pure in <code>get</code>.</dd><dt><a class="fn" href="fn.host_fact_fact.html" title="fn hermit_manifest_plan::host_fact_v3::host_fact_fact">host_<wbr>fact_<wbr>fact</a></dt><dd>Which host fact <code>reason</code> is, by its label fact name, or <code>None</code>
+unless <a href="fn.is_host_fact_reason.html" title="fn hermit_manifest_plan::host_fact_v3::is_host_fact_reason"><code>is_host_fact_reason</code></a>: the one classification both the
+skip decision and the typed label read, so a label can never
+name a fact the predicate does not decide. A reuse-marked
+reason (the removed sharing’s form) is rejected outright, and a
+decided-cached hit is classified by what remains after its one
+marker is stripped. A decided calibration disagreement never
+qualifies here: under fallback (b) it stays a named failure on
+every host.</dd><dt><a class="fn" href="fn.host_fact_refusal.html" title="fn hermit_manifest_plan::host_fact_v3::host_fact_refusal">host_<wbr>fact_<wbr>refusal</a></dt><dd>The first host-fact refusal reason of one finished command,
+whose stderr may hold several Hermit runs (a shell script under
+one runner), or <code>None</code> unless every refusal in it qualifies:
+the command exited with the policy-refusal status, there is at
+least one classification line, every classification line is
+answered by exactly one <code>--cpu-profile x86-64-v3 refused:</code>
+reason (equal counts), and every such reason is a host fact
+(<a href="fn.is_host_fact_reason.html" title="fn hermit_manifest_plan::host_fact_v3::is_host_fact_reason"><code>is_host_fact_reason</code></a>). A skid-overshoot or other <code>cause=</code>
+refusal, a <code>HERMIT_*</code> failure marker, a panic, an unanswered or
+unclassified refusal, or any non-host-fact reason anywhere in
+the output never qualifies, so a later refusal cannot hide
+behind an earlier host fact; repeated host-fact refusals (two
+Hermit processes) qualify by the first reason.</dd><dt><a class="fn" href="fn.is_host_fact_reason.html" title="fn hermit_manifest_plan::host_fact_v3::is_host_fact_reason">is_<wbr>host_<wbr>fact_<wbr>reason</a></dt><dd>Whether <code>reason</code> (the text after <code>--cpu-profile x86-64-v3 refused: </code>) is a host fact, in the exact producer forms Hermit
+caches: the FPU-reload instability (any XSTATE_BV pair or
+component suffix), an <code>XCR0 0x…</code> coverage/pairing sentence, or
+the kernel floor. A decided calibration disagreement
+is not a host fact on any host: it stays a named failure
+(lead’s HIGH-1 fallback (b)). A
+reuse-marked reason (the removed sharing’s form) is rejected
+outright; a decided-cached hit is classified by what remains
+after its one marker is stripped.</dd><dt><a class="fn" href="fn.reason_exit_code.html" title="fn hermit_manifest_plan::host_fact_v3::reason_exit_code">reason_<wbr>exit_<wbr>code</a></dt><dd>Exit code for ONE bare refusal reason (the <code>--cpu-profile --json</code>
+verdict’s <code>refusal</code> field), the <code>host-fact-v3-verdict --reason</code>
+mode’s whole logic: 0 iff the launch environment does not forbid
+the skip (<a href="fn.env_forbids_skip.html" title="fn hermit_manifest_plan::host_fact_v3::env_forbids_skip"><code>env_forbids_skip</code></a>) AND the reason is a host fact
+(<a href="fn.is_host_fact_reason.html" title="fn hermit_manifest_plan::host_fact_v3::is_host_fact_reason"><code>is_host_fact_reason</code></a>); 1 otherwise. Framing (at most one
+trailing newline) is trimmed by the caller; empty input is the
+caller’s usage error (2), never seen here. Pure in <code>get</code>.</dd><dt><a class="fn" href="fn.skip_abort_payload.html" title="fn hermit_manifest_plan::host_fact_v3::skip_abort_payload">skip_<wbr>abort_<wbr>payload</a></dt><dd>The panic payload aborting a case at its refused command, so the
+refusal is the case’s failure and nothing after it can run.</dd><dt><a class="fn" href="fn.skip_issue_reason.html" title="fn hermit_manifest_plan::host_fact_v3::skip_issue_reason">skip_<wbr>issue_<wbr>reason</a></dt><dd>The <code>SKIP-ISSUE: &lt;bead&gt;: &lt;reason&gt;</code> skip-marker reason for a
+host-fact <code>refusal</code> on the path <code>bead</code> names, as
+run_node.py’s issue_skip parses it.</dd></dl></section></div></main></body></html>

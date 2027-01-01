@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="The six ptrace chaos cells a full Buck sweep stopped at the ordinary 22 CPU s on 2026-12-22, every one on its second attempt with its charge censored just over the line (22.01-22.09 CPU s). The 22 was never derived for them, which is the provenance this table replaces: `DEFAULT_TEST_CPU_TIMEOUT_SECONDS` is ceil(1.5 x 14.298), and 14.298 CPU s is the single completing `data-handling/dd-partial-transfers` sample that prompted the policy (`docs/TIMEOUT_LADDER.md`). In the retained census through `TIMEOUT_CALIBRATION_CUTOFF_UTC` the other 487 selected cells required at most `DEFAULT_COVERED_MAX_REQUIRED_CPU_SECONDS` CPU s, and `c-programs/ipc-determinism` chaos wasn’t selected until 2026-09-15, on diversity evidence with no CPU figure (`IPC_DETERMINISM_CHAOS_EVIDENCE_SHA`)."><title>CHAOS_2026_12_23_TIMEOUT_CALIBRATIONS in hermit_manifest_plan::timeouts - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="hermit_manifest_plan" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc constant"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">CHAOS_2026_12_23_TIMEOUT_CALIBRATIONS</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../hermit_manifest_plan/index.html">hermit_<wbr>manifest_<wbr>plan</a><span class="version">0.5.8</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"><h2><a href="index.html">In hermit_<wbr>manifest_<wbr>plan::<wbr>timeouts</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">hermit_manifest_plan</a>::<wbr><a href="index.html">timeouts</a></div><h1>Constant <span class="constant">CHAOS_<wbr>2026_<wbr>12_<wbr>23_<wbr>TIMEOUT_<wbr>CALIBRATIONS</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/hermit_manifest_plan/timeouts.rs.html#584-645">Source</a> </span></div><pre class="rust item-decl"><code>pub const CHAOS_2026_12_23_TIMEOUT_CALIBRATIONS: [<a class="struct" href="struct.TimeoutCalibration.html" title="struct hermit_manifest_plan::timeouts::TimeoutCalibration">TimeoutCalibration</a>; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.array.html">5</a>];</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>The six ptrace chaos cells a full Buck sweep stopped at the ordinary
+22 CPU s on 2026-12-22, every one on its second attempt with its charge
+censored just over the line (22.01-22.09 CPU s). The 22 was never
+derived for them, which is the provenance this table replaces:
+<code>DEFAULT_TEST_CPU_TIMEOUT_SECONDS</code> is ceil(1.5 x 14.298), and 14.298
+CPU s is the single completing <code>data-handling/dd-partial-transfers</code>
+sample that prompted the policy (<code>docs/TIMEOUT_LADDER.md</code>). In the
+retained census through <a href="constant.TIMEOUT_CALIBRATION_CUTOFF_UTC.html" title="constant hermit_manifest_plan::timeouts::TIMEOUT_CALIBRATION_CUTOFF_UTC"><code>TIMEOUT_CALIBRATION_CUTOFF_UTC</code></a> the other
+487 selected cells required at most
+<a href="constant.DEFAULT_COVERED_MAX_REQUIRED_CPU_SECONDS.html" title="constant hermit_manifest_plan::timeouts::DEFAULT_COVERED_MAX_REQUIRED_CPU_SECONDS"><code>DEFAULT_COVERED_MAX_REQUIRED_CPU_SECONDS</code></a> CPU s, and
+<code>c-programs/ipc-determinism</code> chaos wasn’t selected until 2026-09-15,
+on diversity evidence with no CPU figure (<a href="constant.IPC_DETERMINISM_CHAOS_EVIDENCE_SHA.html" title="constant hermit_manifest_plan::timeouts::IPC_DETERMINISM_CHAOS_EVIDENCE_SHA"><code>IPC_DETERMINISM_CHAOS_EVIDENCE_SHA</code></a>).</p>
+<p>Measured on 2026-12-23 on the host named in
+<code>docs/TESTING_ENVIRONMENTS.md</code> (“Named measurement hosts”), optimized
+Buck bundle, through <code>test-harness run</code> as <code>ci/buck-e2e/cell.sh</code> invokes
+it. Stock, the six cells in one <code>buck2 test</code> all passed on attempt 1 at
+9.915-11.688 CPU s. Alone at a 4x CPU multiplier, three repeats each,
+typical cost was 11-14 CPU s (about 0.36 CPU s per seed’s verify pair;
+a chaos cell is 32 seeds times two strict runs plus a comparison over a
+tiny guest, so the guest work was never the cost), and every repeat
+passed with an identical diversity histogram. CPU time itself inflates
+with concurrent Hermit invocations, though: exactly 4, 8 and 16 copies
+of <code>determinism-stress/order-violation</code> at once gave medians of 14.083,
+15.350 and 23.413 CPU s, with every one of the 16 between 22.699 and
+24.060, and a neighbor spike took <code>thread-contention</code> alone to 33.885
+and then 40.593 CPU s at host load 106-112, its schedule bit-identical.
+Local cells declare no Buck resources, so a sweep starts every runnable
+local cell at once; KVM has a concurrency slot in <code>cell.sh</code> for a
+measured global kernel lock, and ptrace has none.</p>
+<p>How 46 follows from those numbers, with one treatment of the spike.
+The counted arm alone gives ceil(1.5 x 24.060) = 37 by the ordinary
+rule, and that number is already falsified: <code>thread-contention</code>
+completed at 40.593 CPU s alone during a neighbor spike, so counted
+copies of my own aren’t the worst regime these cells meet on a shared
+host. The spike counts, then, and the bound has to cover it. Applying
+1.5x to it gives 61, past the 60 CPU-s ceiling, and it would size
+every run to a contention event rather than to work: the spike’s excess
+over the cell’s 12.467 CPU s quiet repeat was other tenants, with an
+identical schedule. 46 is the departure stated plainly — 13% over the
+worst case observed anywhere in the session, 1.9x the counted worst
+case at 16 copies, and under the ceiling. Whether it clears a full
+sweep on a hotter day isn’t known, because sixteen copies of one cell
+isn’t a sweep with ordinary verify cells as neighbors and the knee
+between 8 and 16 says inflation isn’t linear. The seventh chaos cell’s
+bound carries none of this argument: its 46 dates from a September p90
+of a guest that shrank fourfold in November, and it measured
+14.134-14.393 CPU s here.</p>
+<p>One number for six cells is the honest shape, at a price worth naming.
+The cost is the shared 64 Hermit startups, the guests are negligible,
+and the alone repeats ran cell by cell while host load decayed, so cell
+and time are fully confounded and per-cell bounds would encode who ran
+during a spike. But 46 is 3.4-3.8x the alone maximum for four of the
+six, and the same budget governs the cargo validate flow, which runs
+far fewer cells at once than a Buck sweep. It doesn’t work as a tight
+inner cap any more: a real doubling of per-invocation cost would still
+pass alone. Falsifier, observable under the cap: exactly 16 copies of
+<code>order-violation</code> at once completing with a maximum above 37 CPU s
+(ceil(1.5 x the 24.060 measured here) means real per-invocation
+growth or a missing ptrace slot to chase, and no budget is raised
+again first. Alone repeats can’t carry a falsifier of their own,
+since <code>thread-contention</code>’s alone median here was already 33.885
+CPU s under neighbor load.</p>
+<p>What’s not known: whether per-invocation cost grew since September.
+The census is recorded as counts only, so nothing in the source shows
+whether five of these six were in it; if they were, their p90 was at
+most 8 CPU s, against 11.4-14.4 alone now, with route, host and load
+all differing. That doesn’t prove growth, and it doesn’t prove its
+absence either. The concurrency arm has one batch per width, run in
+ascending order while background load rose, and nobody has profiled
+ptrace to name a lock; the tightness inside each width makes a width
+effect the best explanation, and the KVM comparison is an analogy.</p>
+<p>The p90 fields are the nearest rank over three alone repeats, which is
+the maximum, not a percentile of a distribution. These five recompute
+exactly by the ordinary formulas and their configured bounds cover
+their required ones, so they join the formula-drift check like any
+ordinary entry. <code>thread-contention</code> sits apart below, because it’s
+the first entry in any calibration table configured below its required
+bound and no existing table is precedent for that: the flip tables and
+<code>KVM_2026_11_08</code> stay out of the drift check over their wall formula,
+with every entry still configured at or above required.</p>
+</div></details></section></div></main></body></html>

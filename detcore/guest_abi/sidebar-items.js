@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["GuestMsghdr","GuestSockaddrNl","GuestStat","GuestStatfs","GuestStatx","GuestStatxTimestamp","GuestTimespec","GuestTimeval","GuestTimex","GuestUcred"],"type":["FsWord"]};

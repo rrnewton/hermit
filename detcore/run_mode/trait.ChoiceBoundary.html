@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="A run mode’s choice boundary, for runs whose choice policy is `C`: what runs on the drawing thread’s own task immediately before one of its scheduling choice points is drawn, with that thread’s guest."><title>ChoiceBoundary in detcore::run_mode - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="detcore" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc trait"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">ChoiceBoundary</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../detcore/index.html">detcore</a><span class="version">0.5.8</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Choice<wbr>Boundary</a></h2><h3><a href="#provided-associated-consts">Provided Associated Constants</a></h3><ul class="block"><li><a href="#associatedconstant.DRAWS_AT_ONCE" title="DRAWS_AT_ONCE">DRAWS_AT_ONCE</a></li></ul><h3><a href="#required-methods">Required Methods</a></h3><ul class="block"><li><a href="#tymethod.choose" title="choose">choose</a></li></ul><h3><a href="#provided-methods">Provided Methods</a></h3><ul class="block"><li><a href="#method.draw_at_once" title="draw_at_once">draw_at_once</a></li></ul><h3><a href="#dyn-compatibility">Dyn Compatibility</a></h3><h3><a href="#implementors">Implementors</a></h3></section><div id="rustdoc-modnav"><h2><a href="index.html">In detcore::<wbr>run_<wbr>mode</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">detcore</a>::<wbr><a href="index.html">run_mode</a></div><h1>Trait <span class="trait">Choice<wbr>Boundary</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/detcore/run_mode.rs.html#149-184">Source</a> </span></div><pre class="rust item-decl"><code>pub trait ChoiceBoundary&lt;C: <a class="trait" href="../choice/policy/trait.SchedulingChoices.html" title="trait detcore::choice::policy::SchedulingChoices">SchedulingChoices</a>&gt;:
+    <a class="trait" href="https://doc.rust-lang.org/1.100.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a>
+    + <a class="trait" href="https://doc.rust-lang.org/1.100.0/core/marker/trait.Sync.html" title="trait core::marker::Sync">Sync</a>
+    + 'static {
+    const <a href="#associatedconstant.DRAWS_AT_ONCE" class="constant">DRAWS_AT_ONCE</a>: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a> = false;
+
+    // Required method
+    fn <a href="#tymethod.choose" class="fn">choose</a>&lt;M, G, D&gt;(
+        guest: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.reference.html">&amp;mut G</a>,
+        site: <a class="enum" href="../choice/enum.ChoiceSite.html" title="enum detcore::choice::ChoiceSite">ChoiceSite</a>,
+        draw: D,
+    ) -&gt; impl <a class="trait" href="https://doc.rust-lang.org/1.100.0/core/future/future/trait.Future.html" title="trait core::future::future::Future">Future</a>&lt;Output = D::<a class="associatedtype" href="trait.ChoiceDraw.html#associatedtype.Output" title="type detcore::run_mode::ChoiceDraw::Output">Output</a>&gt; + <a class="trait" href="https://doc.rust-lang.org/1.100.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a>
+       <span class="where">where M: <a class="trait" href="trait.RunMode.html" title="trait detcore::run_mode::RunMode">RunMode</a>&lt;Choices = C, Boundary = Self&gt;,
+             G: Guest&lt;<a class="struct" href="../struct.Detcore.html" title="struct detcore::Detcore">Detcore</a>&lt;M&gt;&gt;,
+             D: <a class="trait" href="trait.ChoiceDraw.html" title="trait detcore::run_mode::ChoiceDraw">ChoiceDraw</a>&lt;M, G&gt;</span>;
+
+    // Provided method
+    fn <a href="#method.draw_at_once" class="fn">draw_at_once</a>&lt;M, G, D&gt;(
+        _guest: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.reference.html">&amp;mut G</a>,
+        _site: <a class="enum" href="../choice/enum.ChoiceSite.html" title="enum detcore::choice::ChoiceSite">ChoiceSite</a>,
+        _draw: D,
+    ) -&gt; D::<a class="associatedtype" href="trait.ChoiceDraw.html#associatedtype.Output" title="type detcore::run_mode::ChoiceDraw::Output">Output</a>
+       <span class="where">where M: <a class="trait" href="trait.RunMode.html" title="trait detcore::run_mode::RunMode">RunMode</a>&lt;Choices = C, Boundary = Self&gt;,
+             G: Guest&lt;<a class="struct" href="../struct.Detcore.html" title="struct detcore::Detcore">Detcore</a>&lt;M&gt;&gt;,
+             D: <a class="trait" href="trait.ChoiceDraw.html" title="trait detcore::run_mode::ChoiceDraw">ChoiceDraw</a>&lt;M, G&gt;</span> { ... }
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>A run mode’s choice boundary, for runs whose choice policy is <code>C</code>: what
+runs on the drawing thread’s own task immediately before one of its
+scheduling choice points is drawn, with that thread’s guest.</p>
+<p>Detcore hands every draw to the boundary as an owned operation
+(<a href="trait.ChoiceDraw.html" title="trait detcore::run_mode::ChoiceDraw"><code>ChoiceDraw</code></a>) through <code>choose!</code>, at every draw site and nowhere else,
+uniformly: it never asks which boundary a run has. A run mode that needs
+one names its own type, implemented for the policy whose announcement it
+reads, so the capability is opt-in by type. The ordinary modes’ boundary
+is <a href="struct.NoBoundary.html" title="struct detcore::run_mode::NoBoundary"><code>NoBoundary</code></a>, which makes the draw at once
+(<a href="trait.ChoiceBoundary.html#associatedconstant.DRAWS_AT_ONCE" title="associated constant detcore::run_mode::ChoiceBoundary::DRAWS_AT_ONCE"><code>Self::DRAWS_AT_ONCE</code></a>): the sites then make it through
+<a href="trait.ChoiceBoundary.html#method.draw_at_once" title="associated function detcore::run_mode::ChoiceBoundary::draw_at_once"><code>Self::draw_at_once</code></a>, with no await, so nothing of the draw (the
+operation or its result) is held in the site’s future.</p>
+<p>The boundary announces the draw (<a href="fn.announce.html" title="fn detcore::run_mode::announce"><code>announce</code></a>), does what it does before
+the draw, and makes it, with no other await in between, so nothing else
+runs between the announcement and the draw. Under <a href="../choice/policy/struct.ControlledChoices.html" title="struct detcore::choice::policy::ControlledChoices"><code>ControlledChoices</code></a>
+the draw checks that it takes the request announced
+(<code>ChoiceSession::choose</code>), and a later announcement checks that the one
+before it was drawn; a run that finishes with an announcement undrawn is
+caught when its session finishes (<code>ChoiceSession::finish</code>).</p>
+<p>The sites (<a href="../choice/enum.ChoiceSite.html" title="enum detcore::choice::ChoiceSite"><code>ChoiceSite</code></a>):</p>
+<ul>
+<li><code>ChaosSlice</code>: a thread’s slice, at its start and at its slice ends.</li>
+<li><code>Priority</code>: a thread’s priority redraw, at a slice end or a
+<code>sched_yield</code>.</li>
+<li><code>ChildPriority</code>: a new thread’s starting priority, drawn by its parent
+after the kernel clone made the thread (or by the run’s first thread,
+for itself, as it registers). A boundary that copies the drawing thread
+would copy a parent without that thread, so it refuses a capture there
+by name.</li>
+<li><code>VforkChildPriority</code>: a vfork child’s starting priority, drawn by its
+parent before the clone.</li>
+</ul>
+</div></details><h2 id="provided-associated-consts" class="section-header">Provided Associated Constants<a href="#provided-associated-consts" class="anchor">§</a></h2><div class="methods"><details class="toggle" open><summary><section id="associatedconstant.DRAWS_AT_ONCE" class="method"><a class="src rightside" href="../../src/detcore/run_mode.rs.html#154">Source</a><h4 class="code-header">const <a href="#associatedconstant.DRAWS_AT_ONCE" class="constant">DRAWS_AT_ONCE</a>: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a> = false</h4></section></summary><div class="docblock"><p>Whether this boundary waits for nothing, so that it makes every draw
+as it is handed over (<a href="trait.ChoiceBoundary.html#method.draw_at_once" title="associated function detcore::run_mode::ChoiceBoundary::draw_at_once"><code>Self::draw_at_once</code></a>), and the sites need not
+await it (<code>choose!</code>). A boundary that waits for something leaves
+this <code>false</code> and is awaited (<a href="trait.ChoiceBoundary.html#tymethod.choose" title="associated function detcore::run_mode::ChoiceBoundary::choose"><code>Self::choose</code></a>).</p>
+</div></details></div><h2 id="required-methods" class="section-header">Required Methods<a href="#required-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="tymethod.choose" class="method"><a class="src rightside" href="../../src/detcore/run_mode.rs.html#175-183">Source</a><h4 class="code-header">fn <a href="#tymethod.choose" class="fn">choose</a>&lt;M, G, D&gt;(
+    guest: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.reference.html">&amp;mut G</a>,
+    site: <a class="enum" href="../choice/enum.ChoiceSite.html" title="enum detcore::choice::ChoiceSite">ChoiceSite</a>,
+    draw: D,
+) -&gt; impl <a class="trait" href="https://doc.rust-lang.org/1.100.0/core/future/future/trait.Future.html" title="trait core::future::future::Future">Future</a>&lt;Output = D::<a class="associatedtype" href="trait.ChoiceDraw.html#associatedtype.Output" title="type detcore::run_mode::ChoiceDraw::Output">Output</a>&gt; + <a class="trait" href="https://doc.rust-lang.org/1.100.0/core/marker/trait.Send.html" title="trait core::marker::Send">Send</a><div class="where">where
+    M: <a class="trait" href="trait.RunMode.html" title="trait detcore::run_mode::RunMode">RunMode</a>&lt;Choices = C, Boundary = Self&gt;,
+    G: Guest&lt;<a class="struct" href="../struct.Detcore.html" title="struct detcore::Detcore">Detcore</a>&lt;M&gt;&gt;,
+    D: <a class="trait" href="trait.ChoiceDraw.html" title="trait detcore::run_mode::ChoiceDraw">ChoiceDraw</a>&lt;M, G&gt;,</div></h4></section></summary><div class="docblock"><p>Make <code>draw</code>, the drawing thread <code>guest</code>’s next scheduling draw, a
+choice point at <code>site</code> when it takes one (<a href="trait.ChoiceDraw.html#tymethod.draws" title="method detcore::run_mode::ChoiceDraw::draws"><code>ChoiceDraw::draws</code></a>), with
+this boundary before it. A boundary that cannot do what a point needs
+ends the run by name rather than let the draw happen without it.</p>
+<p>Only a boundary that waits for something keeps the draw in its
+future: one that waits for nothing makes the draw before it returns.</p>
+</div></details></div><h2 id="provided-methods" class="section-header">Provided Methods<a href="#provided-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="method.draw_at_once" class="method"><a class="src rightside" href="../../src/detcore/run_mode.rs.html#159-166">Source</a><h4 class="code-header">fn <a href="#method.draw_at_once" class="fn">draw_at_once</a>&lt;M, G, D&gt;(
+    _guest: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.reference.html">&amp;mut G</a>,
+    _site: <a class="enum" href="../choice/enum.ChoiceSite.html" title="enum detcore::choice::ChoiceSite">ChoiceSite</a>,
+    _draw: D,
+) -&gt; D::<a class="associatedtype" href="trait.ChoiceDraw.html#associatedtype.Output" title="type detcore::run_mode::ChoiceDraw::Output">Output</a><div class="where">where
+    M: <a class="trait" href="trait.RunMode.html" title="trait detcore::run_mode::RunMode">RunMode</a>&lt;Choices = C, Boundary = Self&gt;,
+    G: Guest&lt;<a class="struct" href="../struct.Detcore.html" title="struct detcore::Detcore">Detcore</a>&lt;M&gt;&gt;,
+    D: <a class="trait" href="trait.ChoiceDraw.html" title="trait detcore::run_mode::ChoiceDraw">ChoiceDraw</a>&lt;M, G&gt;,</div></h4></section></summary><div class="docblock"><p>Announce and make <code>draw</code> now, for a boundary that draws at once
+(<a href="trait.ChoiceBoundary.html#associatedconstant.DRAWS_AT_ONCE" title="associated constant detcore::run_mode::ChoiceBoundary::DRAWS_AT_ONCE"><code>Self::DRAWS_AT_ONCE</code></a>). It is never called for a boundary that
+waits.</p>
+</div></details></div><h2 id="dyn-compatibility" class="section-header">Dyn Compatibility<a href="#dyn-compatibility" class="anchor">§</a></h2><div class="dyn-compatibility-info"><p>This trait is <b>not</b> <a href="https://doc.rust-lang.org/1.100.0/reference/items/traits.html#dyn-compatibility">dyn compatible</a>.</p><p><i>In older versions of Rust, dyn compatibility was called "object safety".</i></p></div><h2 id="implementors" class="section-header">Implementors<a href="#implementors" class="anchor">§</a></h2><div id="implementors-list"><div class="negative-marker"></div><details class="toggle implementors-toggle"><summary><section id="impl-ChoiceBoundary%3CC%3E-for-NoBoundary" class="impl"><a class="src rightside" href="../../src/detcore/run_mode.rs.html#245-279">Source</a><a href="#impl-ChoiceBoundary%3CC%3E-for-NoBoundary" class="anchor">§</a><h3 class="code-header">impl&lt;C: <a class="trait" href="../choice/policy/trait.SchedulingChoices.html" title="trait detcore::choice::policy::SchedulingChoices">SchedulingChoices</a>&gt; <a class="trait" href="trait.ChoiceBoundary.html" title="trait detcore::run_mode::ChoiceBoundary">ChoiceBoundary</a>&lt;C&gt; for <a class="struct" href="struct.NoBoundary.html" title="struct detcore::run_mode::NoBoundary">NoBoundary</a></h3></section></summary><div class="impl-items"><section id="associatedconstant.DRAWS_AT_ONCE-1" class="associatedconstant trait-impl"><a class="src rightside" href="../../src/detcore/run_mode.rs.html#246">Source</a><a href="#associatedconstant.DRAWS_AT_ONCE-1" class="anchor">§</a><h4 class="code-header">const <a href="#associatedconstant.DRAWS_AT_ONCE" class="constant">DRAWS_AT_ONCE</a>: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.bool.html">bool</a> = true</h4></section></div></details></div><script src="../../trait.impl/detcore/run_mode/trait.ChoiceBoundary.js" async></script></section></div></main></body></html>

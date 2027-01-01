@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["EXIT_FAILURE","EXIT_REFUSAL","EXIT_USAGE"],"enum":["FetchError"],"struct":["DigestParseError"],"type":["Result"]};

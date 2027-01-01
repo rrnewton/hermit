@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["SCHEMA"],"enum":["ChoiceKind","ChoiceSite"],"mod":["policy","session","source"],"struct":["ChoicePoint","ChoiceRefusal","ChoiceRequest"],"trait":["ChoiceSource"]};

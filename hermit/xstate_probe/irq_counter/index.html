@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="A per-thread count of the interrupts the probe thread takes, from the core PMU (https://github.com/rrnewton/hermit/issues/4243), condition C11)."><title>hermit::xstate_probe::irq_counter - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="hermit" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module irq_counter</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../hermit/index.html">hermit</a><span class="version">0.5.8</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module irq_<wbr>counter</a></h2><h3><a href="#structs">Module Items</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li><li><a href="#constants" title="Constants">Constants</a></li><li><a href="#functions" title="Functions">Functions</a></li></ul></section><div id="rustdoc-modnav"><h2><a href="../index.html">In hermit::<wbr>xstate_<wbr>probe</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">hermit</a>::<wbr><a href="../index.html">xstate_probe</a></div><h1>Module <span>irq_<wbr>counter</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/hermit/xstate_probe/irq_counter.rs.html#9-1587">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>A per-thread count of the interrupts the probe thread takes, from the core
+PMU (<a href="https://github.com/rrnewton/hermit/issues/4243">https://github.com/rrnewton/hermit/issues/4243</a>), condition C11).</p>
+<p>The XINUSE probe’s reference trial is valid only if nothing saved and
+reloaded the thread’s FPU state inside it. Without a context switch, Linux
+does that only through <code>kernel_fpu_begin</code> in interrupt or softirq context, or
+in the task’s own syscall, so a trial that took no interrupt, no context
+switch and no syscall cannot contain a reload. This counter supplies the
+interrupt half of that certificate, and every property it rests on is
+checked rather than assumed:</p>
+<ul>
+<li>the raw event is used only on CPU models whose perf tables document it;</li>
+<li>it is opened pinned, so it is never time-shared, and every read checks
+that its time enabled equals its time running (both are cumulative, so
+equality at a read proves it counted for its whole enabled history);</li>
+<li>a failed read is an error, never a value that could compare equal;</li>
+<li>at startup its count over accounted windows must bind to the kernel’s
+own counts in <code>/proc/interrupts</code> (<a href="fn.calibration_verdict.html" title="fn hermit::xstate_probe::irq_counter::calibration_verdict"><code>calibration_verdict</code></a>).</li>
+</ul>
+</div></details><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.CalibrationSums.html" title="struct hermit::xstate_probe::irq_counter::CalibrationSums">Calibration<wbr>Sums</a></dt><dd>The accounted windows summed: what <a href="fn.calibration_verdict.html" title="fn hermit::xstate_probe::irq_counter::calibration_verdict"><code>calibration_verdict</code></a> judges.</dd><dt><a class="struct" href="struct.CalibrationWindow.html" title="struct hermit::xstate_probe::irq_counter::CalibrationWindow">Calibration<wbr>Window</a></dt><dd>One recorded calibration window: everything the accounting needs,
+measured around one spin on the pinned CPU.</dd><dt><a class="struct" href="struct.CpuInterrupts.html" title="struct hermit::xstate_probe::irq_counter::CpuInterrupts">CpuInterrupts</a></dt><dd>One CPU’s local-timer count and its column total in <code>/proc/interrupts</code>,
+plus every numeric row’s own count. The per-row map exists so a
+window delta can check monotonicity row by row: the AGGREGATE total
+can hide a decreasing row behind another row’s growth, which then
+understates the whole-CPU total an exact counter is judged against.
+Linux per-IRQ counts
+are unsigned int and can also disappear with their device.</dd><dt><a class="struct" href="struct.CpuModel.html" title="struct hermit::xstate_probe::irq_counter::CpuModel">CpuModel</a></dt><dd>The CPU’s vendor and display family/model, from CPUID leaves 0 and 1.</dd><dt><a class="struct" href="struct.IrqCounter.html" title="struct hermit::xstate_probe::irq_counter::IrqCounter">IrqCounter</a></dt><dd>An open, pinned interrupts-taken counter for the calling thread.</dd></dl><h2 id="enums" class="section-header">Enums<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.CounterRefusal.html" title="enum hermit::xstate_probe::irq_counter::CounterRefusal">Counter<wbr>Refusal</a></dt><dd>Why the counter cannot certify trials on this host.</dd></dl><h2 id="constants" class="section-header">Constants<a href="#constants" class="anchor">§</a></h2><dl class="item-table"><dt><a class="constant" href="constant.ALLOWANCE_CAP_DIVISOR.html" title="constant hermit::xstate_probe::irq_counter::ALLOWANCE_CAP_DIVISOR">ALLOWANCE_<wbr>CAP_<wbr>DIVISOR</a></dt><dd>The allowance never exceeds the expected count divided by this:
+the lower bound’s tightness is stated once here and cannot grow
+with load, window count, or interrupt traffic - the counter must
+have seen at least 7/8 of the expected timer interrupts, at
+every load. The divisor is derived, not tuned: a used window’s
+read share is at most 1/16 by discard (READ_SHARE_DISCARD_DIVISOR),
+and the cap - which bounds the whole allowance, boundaries and
+slack included - is twice that fraction.</dd><dt><a class="constant" href="constant.CALIBRATION_DECIDED.html" title="constant hermit::xstate_probe::irq_counter::CALIBRATION_DECIDED">CALIBRATION_<wbr>DECIDED</a></dt><dd>How a decided calibration disagreement is named inside the
+refusal reason <a href="fn.calibration_verdict.html" title="fn hermit::xstate_probe::irq_counter::calibration_verdict"><code>calibration_verdict</code></a>’s near-exclusive upper
+bound produces: the counter and the kernel’s counts DISAGREE,
+which is a fact of the CPU, kernel and probe code on this host,
+not of load or timing. The probe writes this constant verbatim,
+and every classifier of calibration refusals matches it, so a
+decided refusal is a named failure on every host: it is
+never a host-fact skip. It may be cached per boot as a
+decided verdict and replayed, marked decided-cached, as
+the same named failure. A calibration that merely did not
+finish never carries it and is never cached.</dd><dt><a class="constant" href="constant.CALIBRATION_SLACK.html" title="constant hermit::xstate_probe::irq_counter::CALIBRATION_SLACK">CALIBRATION_<wbr>SLACK</a></dt><dd>A fixed allowance on top of the accounted ones in
+<a href="fn.calibration_allowance.html" title="fn hermit::xstate_probe::irq_counter::calibration_allowance"><code>calibration_allowance</code></a>.</dd><dt><a class="constant" href="constant.MIN_CALIBRATION_TICKS.html" title="constant hermit::xstate_probe::irq_counter::MIN_CALIBRATION_TICKS">MIN_<wbr>CALIBRATION_<wbr>TICKS</a></dt><dd>The fewest local-timer interrupts a calibration must account for,
+summed over its used windows as the count expected while the probe
+thread ran (<a href="fn.expected_timer.html" title="fn hermit::xstate_probe::irq_counter::expected_timer"><code>expected_timer</code></a>). The allowance is capped
+(<a href="fn.calibration_allowance.html" title="fn hermit::xstate_probe::irq_counter::calibration_allowance"><code>calibration_allowance</code></a>), so this floor keeps the lower binding
+tight at every load: at 190 expected interrupts the counter must
+see at least 7/8 of them, and about 95% when the reads around the
+windows take no time. A tickless (<code>nohz_full</code>) CPU sees almost
+none, and there the binding says nothing.</dd><dt><a class="constant" href="constant.MIN_RUNTIME_SHARE.html" title="constant hermit::xstate_probe::irq_counter::MIN_RUNTIME_SHARE">MIN_<wbr>RUNTIME_<wbr>SHARE</a></dt><dd>Windows below this runtime share never decide the timer-only
+lower bound: they are discarded under that name, and if none
+above it decide, calibration ends in its named “did not finish”
+refusal. This is the earlier gate’s 0.50 fallback floor (main
+has no runtime-share floor of its own): it sits on the
+commonest contended share - one competitor measures mean
+0.4968, a knife edge a small systematic shortfall flips to
+did-not-finish - and a looser floor was considered and
+reverted for want of a v8-model measured basis
+(the replay on record models the earlier scaled-bound design,
+not the near-exclusive one). The UPPER bound is not judged
+here at all: it is decided only on near-exclusive windows
+(<a href="constant.NEAR_EXCLUSIVE_SHARE.html" title="constant hermit::xstate_probe::irq_counter::NEAR_EXCLUSIVE_SHARE"><code>NEAR_EXCLUSIVE_SHARE</code></a>) against the CPU’s whole interrupt
+total, where no arrival assumption is needed and an exact
+counter can never be refused. Residuals, named: two or more
+CPU-bound competitors on every allowed CPU (share near 1/3)
+never decide; a CPU-quota-throttled process can be discarded
+window after window and never decide, and on Intel the sibling
+spinner shares that quota through pauses and reads as well as
+windows, so a quota near one CPU may leave no near-exclusive
+window at all; and a host that never
+offers a near-exclusive window gets the named no-verdict,
+never a decided refusal. The floor is never lowered without
+measured share data under this model.</dd><dt><a class="constant" href="constant.NEAR_EXCLUSIVE_SHARE.html" title="constant hermit::xstate_probe::irq_counter::NEAR_EXCLUSIVE_SHARE">NEAR_<wbr>EXCLUSIVE_<wbr>SHARE</a></dt><dd>The share at or above which a window also decides the UPPER
+bound: the probe ran for essentially the whole window, so the
+CPU’s whole interrupt total over it - every row but TLB and PMI, unscaled and
+uncapped - is what the counter could have counted, with no
+arrival assumption for any row class. The two sides cover
+different intervals by construction: the share is the
+counter’s enabled-time delta divided by the measured wall
+time between the Instant just before the first counter read
+and the read after the last switch sample, while the IRQ
+totals are read over the wider bracket that includes the
+<code>/proc</code> reads themselves - wider on the kernel side by at
+most the discarded read share (the separate TSC-based
+outside share), which can only widen the total, never
+narrow it. An exact counter can
+never be refused there. The widening against an overcounting
+one stays under about 1/(1 - 0.02 - read share) for even and
+probe-correlated arrivals; interrupts landing only in the
+at-most-2% slice the probe is off-CPU widen it further - the
+1.316x class is admitted there once those reach about 0.169
+of the timer rate (about 8,400 per second of competitor
+runtime). That residual admission stays until a measured trace
+closes it. Only an upper-bound failure on
+these windows is a decided disagreement
+(<a href="constant.CALIBRATION_DECIDED.html" title="constant hermit::xstate_probe::irq_counter::CALIBRATION_DECIDED"><code>CALIBRATION_DECIDED</code></a>).</dd><dt><a class="constant" href="constant.READ_SHARE_DISCARD_DIVISOR.html" title="constant hermit::xstate_probe::irq_counter::READ_SHARE_DISCARD_DIVISOR">READ_<wbr>SHARE_<wbr>DISCARD_<wbr>DIVISOR</a></dt><dd>A window whose outside (read) share exceeds 1/this is discarded
+instead of accounted: its reads took too much of its interval to
+bind. Decoupled from the allowance cap so slow reads alone
+cannot consume the whole allowance: at runtime share 1 at most
+half of it (1/16 of the timer count against the cap’s 1/8) can
+come from read share. Longer windows dilute fixed read costs
+below this line, which is why collection lengthens them when it
+discards for it.</dd></dl><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.calibration_allowance.html" title="fn hermit::xstate_probe::irq_counter::calibration_allowance">calibration_<wbr>allowance</a></dt><dd>The lower bound’s allowance: the share of the pinned CPU’s own
+timer interrupts that fell outside the counter’s reads (<code>outside</code>,
+from the TSC: the <code>/proc</code> reads around a window lie outside the
+counter’s interval and take milliseconds on a large machine),
+plus <a href="constant.CALIBRATION_SLACK.html" title="constant hermit::xstate_probe::irq_counter::CALIBRATION_SLACK"><code>CALIBRATION_SLACK</code></a> - all capped at the expected count
+divided by <a href="constant.ALLOWANCE_CAP_DIVISOR.html" title="constant hermit::xstate_probe::irq_counter::ALLOWANCE_CAP_DIVISOR"><code>ALLOWANCE_CAP_DIVISOR</code></a>, so the bound cannot loosen
+as load, window count, or interrupt traffic grow. At zero outside
+time the allowance is exactly the slack main had (190 expected,
+180 passes, 179 refuses); window boundary ticks are inside it.</dd><dt><a class="fn" href="fn.calibration_verdict.html" title="fn hermit::xstate_probe::irq_counter::calibration_verdict">calibration_<wbr>verdict</a></dt><dd>Whether a calibration binds the counter to the kernel’s counts.
+The acceptance rule, stated once:</dd><dt><a class="fn" href="fn.count_delta.html" title="fn hermit::xstate_probe::irq_counter::count_delta">count_<wbr>delta</a></dt><dd>A later count minus an earlier one, or None where the count went
+backwards (a wrapped 32-bit <code>/proc/interrupts</code> row): the caller
+refuses by name instead of summing a wrapped delta into a bound
+that would pass anything.</dd><dt><a class="fn" href="fn.expected_timer.html" title="fn hermit::xstate_probe::irq_counter::expected_timer">expected_<wbr>timer</a></dt><dd>One calibration window’s expected local-timer interrupts while the
+probe thread ran: the window’s local-timer count scaled by the
+thread’s share of the window on-CPU (<code>runtime_us</code> over <code>wall_us</code>,
+clamped to 1), where the runtime is the counter’s own enabled
+time. The local timer is periodic on a CPU that stayed busy, so
+the share of its interrupts that fell while the thread ran is the
+share of the window it ran for, up to one tick at each window
+boundary (that boundary is the per-window term of
+<a href="fn.calibration_allowance.html" title="fn hermit::xstate_probe::irq_counter::calibration_allowance"><code>calibration_allowance</code></a>). Scaling is applied only to windows
+whose CPU was busy throughout (<a href="struct.CalibrationWindow.html#structfield.cpu_busy" title="field hermit::xstate_probe::irq_counter::CalibrationWindow::cpu_busy"><code>CalibrationWindow::cpu_busy</code></a>):
+on a CPU that went idle the tick is not periodic, and such a
+window is discarded, never scaled.</dd><dt><a class="fn" href="fn.interrupts_of.html" title="fn hermit::xstate_probe::irq_counter::interrupts_of">interrupts_<wbr>of</a></dt><dd><code>cpu</code>’s interrupt counts from a <a href="fn.snapshot_proc_interrupts.html" title="fn hermit::xstate_probe::irq_counter::snapshot_proc_interrupts"><code>snapshot_proc_interrupts</code></a> text.</dd><dt><a class="fn" href="fn.interrupts_taken_event.html" title="fn hermit::xstate_probe::irq_counter::interrupts_taken_event">interrupts_<wbr>taken_<wbr>event</a></dt><dd>The raw PMU configuration of the interrupts-taken event on <code>cpu</code>, or <code>None</code>
+where perf’s event tables do not document one.</dd><dt><a class="fn" href="fn.needs_busy_core.html" title="fn hermit::xstate_probe::irq_counter::needs_busy_core">needs_<wbr>busy_<wbr>core</a></dt><dd>Whether calibration must keep the whole core busy for this CPU’s
+event. Intel’s event counts interrupts <em>received</em>, and on model
+0x55 it reads above the interrupts the CPU took whenever the
+sibling hyperthread isn’t kept busy — by CI-sized amounts under
+cross-CPU interrupt storms, and never at all in 68 of 68 measured
+phases with the sibling spinning. AMD’s event counts interrupts
+<em>taken</em> and showed no such effect, so AMD gets no spinner;
+the shared parser fix still applies there.</dd><dt><a class="fn" href="fn.parse_proc_interrupts.html" title="fn hermit::xstate_probe::irq_counter::parse_proc_interrupts">parse_<wbr>proc_<wbr>interrupts</a></dt><dd>Parses <code>/proc/interrupts</code> text for <code>cpu</code>’s column. Rows whose entry in that
+column is not a number (the trailing descriptions of <code>ERR</code> and <code>MIS</code>) are
+skipped; the <code>LOC</code> row must be present.</dd><dt><a class="fn" href="fn.rows_monotonic.html" title="fn hermit::xstate_probe::irq_counter::rows_monotonic">rows_<wbr>monotonic</a></dt><dd>Whether two snapshots of one CPU are row-comparable: the same
+numeric rows on both sides and every row non-decreasing. A row
+that decreased, appeared, or disappeared makes the aggregate
+delta unprovable as the whole-CPU total, however the sum moves;
+the caller treats such a window as discarded (wrapped), never
+as evidence for a decided verdict.</dd><dt><a class="fn" href="fn.snapshot_proc_interrupts.html" title="fn hermit::xstate_probe::irq_counter::snapshot_proc_interrupts">snapshot_<wbr>proc_<wbr>interrupts</a></dt><dd>Reads <code>/proc/interrupts</code> whole. It is about 1.4 MB on a 316-CPU machine;
+the caller parses it after taking its other samples, so parsing time does
+not widen the interval the counter must cover.</dd><dt><a class="fn" href="fn.sum_windows.html" title="fn hermit::xstate_probe::irq_counter::sum_windows">sum_<wbr>windows</a></dt><dd>The accounting over recorded windows: deciding windows summed
+for both bounds, discards counted by reason.
+Sum recorded windows under the accounting rules - pure, so
+planted traces test it without a host. A window is used only
+where the thread stayed on its pinned CPU, that CPU was busy
+throughout (its timer was periodic, so scaling by runtime share
+is sound), and its read share is at most the discard bound
+(1/16) and its runtime share at least the share floor; every other window is discarded and counted. Host load
+therefore changes how many windows a calibration needs, never
+what the sums decide.</dd><dt><a class="fn" href="fn.window_discard_reason.html" title="fn hermit::xstate_probe::irq_counter::window_discard_reason">window_<wbr>discard_<wbr>reason</a></dt><dd>Why one recorded window does not decide, or <code>None</code> where it is
+summed: the one decision <a href="fn.sum_windows.html" title="fn hermit::xstate_probe::irq_counter::sum_windows"><code>sum_windows</code></a> sums by and the
+collector’s per-window debug line reports, stated once.</dd><dt><a class="fn" href="fn.window_from_samples.html" title="fn hermit::xstate_probe::irq_counter::window_from_samples">window_<wbr>from_<wbr>samples</a></dt><dd>One window from raw before/after samples - pure, so collection
+wiring is tested without a host. <code>counter</code>, <code>enabled_ns</code>,
+<code>local_timer</code> and <code>cpu_total</code> are (before, after) pairs. Ok(None)
+where a <code>/proc</code> count went backwards (a wrapped 32-bit row): the
+window is discarded instead of summed into a vacuous bound. Err
+where the counter’s own value or enabled time went backwards:
+that is a broken counter, refused by name, never a wrap to
+discard around. <code>cpu_busy</code> and <code>migrated</code> are the collector’s
+own observations.</dd><dt><a class="fn" href="fn.window_share.html" title="fn hermit::xstate_probe::irq_counter::window_share">window_<wbr>share</a></dt><dd>A window’s runtime share: the probe thread’s runtime over its
+wall duration, clamped by construction in <a href="fn.expected_timer.html" title="fn hermit::xstate_probe::irq_counter::expected_timer"><code>expected_timer</code></a>’s
+terms (a runtime above the wall reads as the whole window).</dd></dl></section></div></main></body></html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ANCHORED_VERSION"],"enum":["Cause","Edit","Entry","Error","Phase","Record"],"fn":["reads_stream"],"mod":["anchor_table","position"],"struct":["AnchorMark","BorrowedSchedule","Boundary","Cursor","Identity","Owner","Schedule"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["OffTurn"],"struct":["ChoiceHandle","ControlledChoices","DrawContext","PreparedChildPriority","SeededChoices"],"trait":["SchedulingChoices"]};

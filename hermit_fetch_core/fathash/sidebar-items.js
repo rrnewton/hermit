@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CODEC_DAG_PB","CODEC_RAW"],"enum":["CheckOutcome"],"struct":["Blake3Digest","CidV1","DigestSet","FatHash","Sha1Digest","Sha256Digest","Sha512Digest"]};

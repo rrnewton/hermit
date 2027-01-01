@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Whether a calibration binds the counter to the kernel’s counts. The acceptance rule, stated once:"><title>calibration_verdict in hermit::xstate_probe::irq_counter - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="hermit" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">calibration_verdict</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../../hermit/index.html">hermit</a><span class="version">0.5.8</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"><h2><a href="index.html">In hermit::<wbr>xstate_<wbr>probe::<wbr>irq_<wbr>counter</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../../index.html">hermit</a>::<wbr><a href="../index.html">xstate_probe</a>::<wbr><a href="index.html">irq_counter</a></div><h1>Function <span class="fn">calibration_<wbr>verdict</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../../src/hermit/xstate_probe/irq_counter.rs.html#790-826">Source</a> </span></div><pre class="rust item-decl"><code>pub fn calibration_verdict(
+    counter: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
+    timer_expected: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
+    allowance: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
+    counter_near: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
+    total_near: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
+    timer_near_expected: <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.u64.html">u64</a>,
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.unit.html">()</a>, <a class="struct" href="https://doc.rust-lang.org/1.100.0/alloc/string/struct.String.html" title="struct alloc::string::String">String</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Whether a calibration binds the counter to the kernel’s counts.
+The acceptance rule, stated once:</p>
+<ul>
+<li>the used windows must account for at least
+<a href="constant.MIN_CALIBRATION_TICKS.html" title="constant hermit::xstate_probe::irq_counter::MIN_CALIBRATION_TICKS"><code>MIN_CALIBRATION_TICKS</code></a> expected local-timer interrupts
+(and the near-exclusive ones as many again), or the binding
+says nothing - a tickless CPU, or a host that never offered a
+near-exclusive window;</li>
+<li>lower bound (the safety direction), timer-only over every
+deciding window: the counter must have seen those timer
+interrupts, less <code>allowance</code> - a counter that misses
+interrupts the thread took could certify a trial clean when
+an interrupt landed inside it;</li>
+<li>upper bound, on near-exclusive windows only
+(<a href="constant.NEAR_EXCLUSIVE_SHARE.html" title="constant hermit::xstate_probe::irq_counter::NEAR_EXCLUSIVE_SHARE"><code>NEAR_EXCLUSIVE_SHARE</code></a>): the counter there must not exceed
+the whole interrupts the pinned CPU itself took in those
+windows - every row but TLB and PMI, unscaled and uncapped - plus
+<a href="constant.CALIBRATION_SLACK.html" title="constant hermit::xstate_probe::irq_counter::CALIBRATION_SLACK"><code>CALIBRATION_SLACK</code></a>. No arrival assumption for any row class
+is needed there, so an exact counter can never be refused by
+it, and an overcounting one refuses whatever its mix. The
+bound stays per-CPU until a measured trace
+establishes the event’s scope on the host classes where the
+counter reads above the per-CPU total; widening it on that
+hypothesis alone would accept exactly the load-correlated
+overcount it exists to refuse.</li>
+</ul>
+<p>Only the near-exclusive upper-bound failure is a decided
+disagreement: it alone carries <a href="constant.CALIBRATION_DECIDED.html" title="constant hermit::xstate_probe::irq_counter::CALIBRATION_DECIDED"><code>CALIBRATION_DECIDED</code></a> verbatim
+as its lead, the one calibration outcome that is decided:
+classifiers name it a decided disagreement, never a host
+fact and never a skip. The too-few-ticks refusals and the lower-bound
+failure carry no such name: they say the calibration could not
+bind (or the counter undercounts in a way load could still
+explain), never a decided fact about the counter.</p>
+</div></details></section></div></main></body></html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="The seven KVM chaos cells, measured alone before anyone selected them. The catalogue called chaos unsupported by KVM long after the backend grew Detcore’s scheduler and a real preemption timer, so a census probed each disabled cell three times at a 4x CPU multiplier, first attempt only, beside one ptrace control per cell. Measured 2026-12-26 on the host named in `docs/TESTING_ENVIRONMENTS.md` (“Named measurement hosts”), optimized Buck bundle, through `test-harness run --probe-disabled --no-retry`: every repeat passed, and each cell’s class histogram and every seed’s status and stdout matched its ptrace control exactly. Alone cost was 10.3-13.3 CPU s, in ptrace’s range, because a chaos cell is 64 Hermit startups over a tiny guest either way. One lock-granularity repeat took 110.0 wall seconds at 10.392 CPU s under neighbor load, its schedule unchanged; that spike is why its required wall is 330."><title>KVM_CHAOS_2026_12_26_TIMEOUT_CALIBRATIONS in hermit_manifest_plan::timeouts - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="hermit_manifest_plan" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc constant"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">KVM_CHAOS_2026_12_26_TIMEOUT_CALIBRATIONS</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../hermit_manifest_plan/index.html">hermit_<wbr>manifest_<wbr>plan</a><span class="version">0.5.8</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"><h2><a href="index.html">In hermit_<wbr>manifest_<wbr>plan::<wbr>timeouts</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">hermit_manifest_plan</a>::<wbr><a href="index.html">timeouts</a></div><h1>Constant <span class="constant">KVM_<wbr>CHAOS_<wbr>2026_<wbr>12_<wbr>26_<wbr>TIMEOUT_<wbr>CALIBRATIONS</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/hermit_manifest_plan/timeouts.rs.html#708-793">Source</a> </span></div><pre class="rust item-decl"><code>pub const KVM_CHAOS_2026_12_26_TIMEOUT_CALIBRATIONS: [<a class="struct" href="struct.TimeoutCalibration.html" title="struct hermit_manifest_plan::timeouts::TimeoutCalibration">TimeoutCalibration</a>; <a class="primitive" href="https://doc.rust-lang.org/1.100.0/std/primitive.array.html">7</a>];</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>The seven KVM chaos cells, measured alone before anyone selected them.
+The catalogue called chaos unsupported by KVM long after the backend grew
+Detcore’s scheduler and a real preemption timer, so a census probed each
+disabled cell three times at a 4x CPU multiplier, first attempt only,
+beside one ptrace control per cell. Measured 2026-12-26 on the host named
+in <code>docs/TESTING_ENVIRONMENTS.md</code> (“Named measurement hosts”), optimized
+Buck bundle, through <code>test-harness run --probe-disabled --no-retry</code>:
+every repeat passed, and each cell’s class histogram and every seed’s
+status and stdout matched its ptrace control exactly. Alone cost was
+10.3-13.3 CPU s, in ptrace’s range, because a chaos cell is 64 Hermit
+startups over a tiny guest either way. One lock-granularity repeat took
+110.0 wall seconds at 10.392 CPU s under neighbor load, its schedule
+unchanged; that spike is why its required wall is 330.</p>
+<p>One number for seven cells, and the same number ptrace carries, though
+the first arm argued for less. Sixteen KVM copies of order-violation
+alone on a quiet host read a median of 19.065 CPU s and a maximum of
+19.319, but that batch wasn’t the sweep regime: <code>cell.sh</code> puts its KVM
+pool inside a 32-wide tracing pool, and the cargo route has no KVM slot
+at all. The mixed batch that followed ran exactly 16 copies of
+fp-reduction, the dearest cell alone, on KVM beside 16 ptrace chaos
+neighbors, uncensored at a 4x multiplier on a busier host. Every copy
+passed, and the charges came out equal across backends, 37.251-38.674
+CPU s on KVM against the neighbors’ 37.589-38.754, roughly double the
+quiet arm. One batch can’t separate pool width from neighbor load, and
+this chain doesn’t pretend to; a sweep day looks like that batch rather
+than the quiet one either way.</p>
+<p>Forty-six is a stated departure, about 1.19x the observed worst case for
+both backends. The ordinary factor would give ceil(1.5 x 38.674) = 59,
+just under the 60 ceiling above and too loose to work as an inner cap,
+which is the shape ptrace’s chain already departed from. Wall stays 368
+because lock-granularity’s required wall is 330 from the spike above.
+Ten fresh first attempts per cell passed alone at charges of 13.103 or
+less, and the seven cells then passed as local Buck tests. The p90 fields
+are the nearest rank over three alone repeats, which is the maximum.
+Falsifier, observable under the cap: exactly 16 copies of
+<code>c-programs/fp-reduction-nondeterminism</code> on KVM beside 16 ptrace chaos
+neighbors completing above 38.674 CPU s by more than neighbor noise, or
+a KVM chaos cell stopped at the bound in a sweep, means real
+per-invocation growth or a missing concurrency bound to chase, and no
+budget is raised again first.</p>
+</div></details></section></div></main></body></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="The evidence that `history`, the finished attempts of a cell after its retries, measured nothing about Hermit: Hermit refused every run of every attempt before it started, for the same decided x86-64-v3 host fact. `None` keeps the whole history, exactly as it stands. All of these must hold, for every attempt and not only the last:"><title>cpu_profile_host_fact_evidence in hermit_manifest_plan::runner - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="hermit_manifest_plan" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">cpu_profile_host_fact_evidence</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../hermit_manifest_plan/index.html">hermit_<wbr>manifest_<wbr>plan</a><span class="version">0.5.8</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"><h2><a href="index.html">In hermit_<wbr>manifest_<wbr>plan::<wbr>runner</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">hermit_manifest_plan</a>::<wbr><a href="index.html">runner</a></div><h1>Function <span class="fn">cpu_<wbr>profile_<wbr>host_<wbr>fact_<wbr>evidence</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/hermit_manifest_plan/runner.rs.html#10911-10921">Source</a> </span></div><pre class="rust item-decl"><code>pub fn cpu_profile_host_fact_evidence(
+    cell: &amp;<a class="struct" href="struct.SelectedCell.html" title="struct hermit_manifest_plan::runner::SelectedCell">SelectedCell</a>,
+    history: &amp;[<a class="struct" href="struct.CellResult.html" title="struct hermit_manifest_plan::runner::CellResult">CellResult</a>],
+) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.0/core/option/enum.Option.html" title="enum core::option::Option">Option</a>&lt;<a class="struct" href="struct.CpuProfileHostFactEvidence.html" title="struct hermit_manifest_plan::runner::CpuProfileHostFactEvidence">CpuProfileHostFactEvidence</a>&gt;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>The evidence that <code>history</code>, the finished attempts of a cell after its
+retries, measured nothing about Hermit: Hermit refused every run of
+every attempt before it started, for the same decided x86-64-v3 host
+fact. <code>None</code> keeps the whole history, exactly as it stands. All of
+these must hold, for every attempt and not only the last:</p>
+<ul>
+<li><code>cell</code> is a paired cell, every row is its own, and no attempt left a
+run record (<code>verify-runs/&lt;attempt.index&gt;/run1/verify-run.json</code>, say,
+where a retry’s index is still <code>1</code> and a chaos seed’s is <code>seed-&lt;n&gt;</code>): the
+pair script stamps <code>not_run</code> whichever run Hermit refused, so an
+attempt run 1 executed and run 2 didn’t carries the same report, and
+only the record tells them apart;</li>
+<li>every row is an ERROR of kind <code>incomplete-verification-evidence</code> and
+failure class <code>no_result</code>, with runs, and every inner attempt exited with
+the policy-refusal status (122), with no signal and no timeout, and
+retains a digest-checked verification report whose verdict is
+<code>no_result</code>, whose reason is <code>not_run</code>, and which compared nothing;</li>
+<li>the one shared predicate, <a href="../host_fact_v3/fn.host_fact_refusal.html" title="fn hermit_manifest_plan::host_fact_v3::host_fact_refusal"><code>crate::host_fact_v3::host_fact_refusal</code></a>,
+decides every run’s stderr, and every run returns the same fact. A
+calibration refusal or any other load-dependent refusal is no host
+fact there, so it stays the ERROR it measured, and one such run
+anywhere keeps the whole history;</li>
+<li>no launch environment forbids the skip
+(<a href="../host_fact_v3/fn.env_forbids_skip.html" title="fn hermit_manifest_plan::host_fact_v3::env_forbids_skip"><code>crate::host_fact_v3::env_forbids_skip</code></a>): a run that required v3,
+or that a refusal seam may have made refuse, fails by name instead;</li>
+<li>no argv names a CPU profile, and no launch sets <code>HERMIT_CPU_PROFILE</code>
+either. A cell that asked for a profile by name asked for this
+verdict, so its refusal is the cell’s own result.</li>
+</ul>
+<p>No cell is named anywhere in the decision – <code>cell</code> is read for its mode
+and identity alone – and no PASS baseline is consulted: a decided host
+fact is a fact of the host that refused, not a comparison with an
+earlier run.</p>
+</div></details></section></div></main></body></html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["set_choice_internal_exit_hook"],"struct":["ChoiceSession"],"type":["ChoiceInternalExitHook"]};

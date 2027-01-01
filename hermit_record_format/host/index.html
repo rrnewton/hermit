@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="The descriptor seam between the record/replay tools and the backend that runs their guest: typed descriptor facts, descriptor duplication into the tool process, and open-file-description identity. Switching backend is switching the provider the guest supplies. Backends supply descriptor facts through `Guest::descriptor_provider()`. The ptrace descriptor bodies in this module’s `PtraceHost` and in `crate::fd` are an intermediate, behaviour-preserving extraction in Hermit; before the KVM record/replay path lands, those guest-descriptor mechanisms move to `reverie-ptrace` or Reverie-owned host-descriptor helpers, while the tools keep consuming only this neutral contract. Descriptor classification, `fdinfo` and link reads, descriptor `stat` guards, and every descriptor duplication or identity comparison in the two tools go through this trait; the reads that remain inline in the tools are named below."><title>hermit_record_format::host - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="hermit_record_format" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.0 (0ef1bc386 2026-11-09)" data-channel="1.100.0" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module host</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../hermit_record_format/index.html">hermit_<wbr>record_<wbr>format</a><span class="version">0.5.8</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module host</a></h2><h3><a href="#structs">Module Items</a></h3><ul class="block"><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li><li><a href="#traits" title="Traits">Traits</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate hermit_<wbr>record_<wbr>format</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">hermit_record_format</a></div><h1>Module <span>host</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../../src/hermit_record_format/host.rs.html#9-680">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>The descriptor seam between the record/replay tools and the backend
+that runs their guest: typed descriptor facts, descriptor
+duplication into the tool process, and open-file-description
+identity. Switching backend is switching the provider the guest
+supplies. Backends supply descriptor facts through
+<code>Guest::descriptor_provider()</code>. The ptrace descriptor bodies in
+this module’s <code>PtraceHost</code> and in <a href="../fd/index.html" title="mod hermit_record_format::fd"><code>crate::fd</code></a> are an intermediate,
+behaviour-preserving extraction in Hermit; before the KVM
+record/replay path lands, those guest-descriptor mechanisms move
+to <code>reverie-ptrace</code> or Reverie-owned host-descriptor helpers, while
+the tools keep consuming only this neutral contract. Descriptor
+classification, <code>fdinfo</code> and link reads, descriptor <code>stat</code> guards,
+and every descriptor duplication or identity comparison in the two
+tools go through this trait; the reads that remain inline in the
+tools are named below.</p>
+<p>Every operation takes a borrowed <a href="struct.DescriptorAccess.html" title="struct hermit_record_format::host::DescriptorAccess"><code>DescriptorAccess</code></a>: the
+run-bound capability naming the host’s installed provider
+storage, the guest process and descriptor-table owner in scope,
+plus the caller’s guest handle where one exists. Fact queries
+are guest-bound and asynchronous, so an implementation whose
+facts live behind the guest interface (executor descriptor
+tables, injected probes) can answer without ambient state.
+Synchronous operations (duplication, identity, registry queries)
+take the same access: they also run where no guest handle exists
+yet (tool construction, synchronous replay registries), where
+the access is task-bound only, and a backend with no host
+descriptor to duplicate refuses them by error.</p>
+<p>The provider itself is installed once per run, at the tool’s
+first pre-execution guest boundary, from the guest’s
+<code>descriptor_provider()</code> capability, and retained in host-specific
+<a href="trait.RecordHost.html#associatedtype.InitStorage" title="associated type hermit_record_format::host::RecordHost::InitStorage"><code>RecordHost::InitStorage</code></a> on the tool; retargeting an access to
+another descriptor table preserves it. Two runs whose tasks
+share numbers are told apart by holding different providers,
+never by the numbers alone.</p>
+<p>Still inline in the tools, exhaustively: guest-path string logic
+(pure text, no host read), <code>/proc/&lt;pid&gt;/maps</code> and <code>mem</code> reads
+(sendfile offset permissions, mmap capture, network copy paths),
+<code>/proc/&lt;pid&gt;/limits</code> and <code>status</code> reads, the <code>/proc/&lt;tid&gt;/net/unix</code>
+table read, process root/directory opens
+(<code>record_replay_path</code>), the replayer <code>FICLONE</code> destination reopen
+by its <code>/proc/&lt;pid&gt;/fd</code> path, the whole scan in
+<code>preserve_materialized_exec_descriptor</code> (its target <code>stat</code>,
+descriptor listing and per-entry <code>stat</code>), the tool’s own
+<code>/proc/self</code> descriptor reads, captured-output identity matching
+over <code>stat</code> results this trait returns, and replay materialization. A
+retained-provider host must route or refuse each of those for its
+backend before it lands; none of them may silently fall back to
+procfs.
+The 6805 no-touch replay default (virtual files, memfd
+materialization) must extend this seam with effect operations or
+gate at the handlers; this trait covers queries and duplication
+only.</p>
+<p>Duplication contract: a host must duplicate the host-backed
+descriptions whose offsets and effects callers then drive through
+the duplicate (<code>lseek</code>, positioned writes, <code>set_len</code>, <code>sendfile</code>,
+<code>SCM_RIGHTS</code> inspection) — regular files at minimum. Descriptions
+a backend models itself with no host descriptor behind them
+(captured pipes, eventfd, epoll, synthetic files) refuse
+duplication by error, and each call site names that refusal
+rather than serving a substitute descriptor.</p>
+<p><a href="trait.RecordHost.html#tymethod.fd_link" title="associated function hermit_record_format::host::RecordHost::fd_link"><code>RecordHost::fd_link</code></a>’s target strings are Linux’s procfs
+renderings (<code>anon_inode:[eventfd]</code>, <code>pipe:[…]</code>, an absolute path):
+an implementation without procfs must synthesize identical
+strings for the anonymous kinds, as typed classification covers
+the rest.</p>
+</div></details><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.DescriptorAccess.html" title="struct hermit_record_format::host::DescriptorAccess">Descriptor<wbr>Access</a></dt><dd>A borrowed, run-bound capability for descriptor operations: the
+host’s installed provider storage, the guest process (<code>pid</code>) and
+descriptor-table owner (<code>table</code>) in scope, plus the caller’s
+guest handle where one exists.</dd><dt><a class="struct" href="struct.DescriptorSnapshot.html" title="struct hermit_record_format::host::DescriptorSnapshot">Descriptor<wbr>Snapshot</a></dt><dd>One descriptor snapshot for mapping capture: the <code>stat</code> facts,
+link target and filesystem type of a single descriptor, read in
+one query sequence (see <a href="trait.RecordHost.html#tymethod.descriptor_snapshot" title="associated function hermit_record_format::host::RecordHost::descriptor_snapshot"><code>RecordHost::descriptor_snapshot</code></a>).</dd><dt><a class="struct" href="struct.PtraceHost.html" title="struct hermit_record_format::host::PtraceHost">Ptrace<wbr>Host</a></dt><dd>The ptrace backend’s host: the guest is host tasks, so queries read
+the guest’s own <code>/proc</code> entries and duplication goes through pidfd
+(see <a href="../fd/index.html" title="mod hermit_record_format::fd"><code>crate::fd</code></a>). This is the behaviour the tools had before the
+trait existed, moved unchanged. Its answers need no retained
+provider: initialization storage is <code>()</code> and every operation is
+statically direct procfs/pidfd code.</dd></dl><h2 id="enums" class="section-header">Enums<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.DescriptorKind.html" title="enum hermit_record_format::host::DescriptorKind">Descriptor<wbr>Kind</a></dt><dd>What one guest descriptor is, as the tools need to tell apart.
+Every other kind (pipes, sockets, directories, unreadable
+descriptors) is <a href="enum.DescriptorKind.html#variant.Other" title="variant hermit_record_format::host::DescriptorKind::Other"><code>DescriptorKind::Other</code></a>.</dd></dl><h2 id="traits" class="section-header">Traits<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.RecordHost.html" title="trait hermit_record_format::host::RecordHost">Record<wbr>Host</a></dt><dd>Descriptor facts and host descriptor operations for one backend.</dd></dl></section></div></main></body></html>
